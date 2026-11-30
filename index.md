@@ -2,7 +2,7 @@
 title: Home
 ---
 
-# Bluebikes Equity in Boston
+# Accessibility: The issue with Bluebike stations in Boston.
 
 This is text explaining my project.
 
