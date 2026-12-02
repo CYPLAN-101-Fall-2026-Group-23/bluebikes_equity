@@ -1,10 +1,10 @@
 # Who Gets a Bluebike?
 
-**Spatial and demographic equity in Boston's Bluebikes network, 2024**
+**Spatial and demographic equity in the Boston-area Bluebikes network, 2024**
 
 CP 101 final project · George Huang, Oliver Kirk, Handson Li, Shaan Patel
 
-Across the City of Boston in 2024, do Bluebikes stations and trips concentrate in higher-income neighborhoods, and who lives in the areas with the least bikeshare activity?
+Across Suffolk, Middlesex and Norfolk Counties in 2024, do Bluebikes stations and trips concentrate in higher-income neighborhoods, and who lives in the areas with the least bikeshare activity?
 
 This repository holds the code and the **cleaned** data. The raw trip files are too large for GitHub, so a notebook downloads them from Bluebikes. Anyone can rebuild every cleaned file from scratch with the steps below.
 
@@ -60,13 +60,13 @@ bluebikes-equity/
 └── data/
     ├── raw/
     │   ├── bluebikes/            NOT on GitHub: 12 monthly trip CSVs (made by notebook 00)
-    │   ├── acs/                  census data, saved as downloaded
-    │   └── boundaries/           census tract and city boundary shapefiles
+    │   ├── acs/                  census data for each county, saved as downloaded
+    │   └── boundaries/           census tract shapefiles for Massachusetts
     ├── interim/                  NOT on GitHub: clean trips, one Parquet file per month (made by notebook 01)
     └── clean/                    the cleaned tables the analysis uses
 ```
 
-The raw trip files are 37 to 134 MB each, and GitHub refuses files over 100 MB. The clean trip files in `data/interim/` are also large. Both are listed in `.gitignore` and rebuilt by the notebooks. The census and boundary files are small (about 1 MB together), so they are stored in the repository and never need downloading. Everything in `data/clean/` adds up to under 1 MB.
+The raw trip files are 37 to 134 MB each, and GitHub refuses files over 100 MB. The clean trip files in `data/interim/` are also large. Both are listed in `.gitignore` and rebuilt by the notebooks. The census and boundary files are small (about 3 MB together), so they are stored in the repository and never need downloading. Everything in `data/clean/` adds up to about 1.5 MB.
 
 ---
 
@@ -76,17 +76,17 @@ Run `00` and `01` first so the cleaned tables exist. Notebooks `02`–`06` are t
 
 **`00_download_trips.ipynb`** downloads the twelve monthly 2024 Bluebikes trip files into `data/raw/bluebikes/`. It skips files that are already present, so it is safe to re-run. It produces no figures.
 
-**`01_clean_data.ipynb`** cleans the raw trips, joins stations to Boston census tracts and ACS income, and writes the tables in `data/clean/`. It is the pipeline notebook, not a chart notebook. See [How the cleaning notebook works](#how-the-cleaning-notebook-works) for the full steps.
+**`01_clean_data.ipynb`** cleans the raw trips, joins stations to census tracts in the study area and ACS income, and writes the tables in `data/clean/`. It is the pipeline notebook, not a chart notebook. See [How the cleaning notebook works](#how-the-cleaning-notebook-works) for the full steps.
 
-**`02_visualizing_stations.ipynb`** maps Bluebikes stations onto Boston census tracts. One map shows station locations alone; another overlays them on a choropleth of tract median household income; a third sizes or colors stations by how many trips they started in 2024 (including a log-scaled version so busy downtown stations do not wash out quieter ones).
+**`02_visualizing_stations.ipynb`** maps Bluebikes stations onto the census tracts of the study area. One map shows station locations alone; another overlays them on a choropleth of tract median household income; a third sizes or colors stations by how many trips they started in 2024 (including a log-scaled version so busy downtown stations do not wash out quieter ones).
 
 **`03_visualizing_trip_statistics.ipynb`** measures straight-line start-to-end distance for trips (projected to Massachusetts Mainland feet). It produces a histogram of those distances so you can see how short most rides are and where the long tail sits.
 
-**`04_time_of_day.ipynb`** looks at when people ride. One histogram shows trips by hour of day for Boston starts in 2024; a second compares average trips per hour on weekdays versus weekends, so commute peaks and weekend patterns are easier to tell apart.
+**`04_time_of_day.ipynb`** looks at when people ride. One histogram shows trips by hour of day for trips started in the study area in 2024; a second compares average trips per hour on weekdays versus weekends, so commute peaks and weekend patterns are easier to tell apart.
 
 **`05_membership_vs_time.ipynb`** splits the same hourly pattern by membership type. It overlays member and casual trip starts by hour to show whether pass holders and pay-per-ride users concentrate at different times of day.
 
-**`06_income_vs_usage.ipynb`** asks whether busier stations sit in higher-income neighborhoods. Each point is a Boston station: total trips started in 2024 on the x-axis, and the median household income of its census tract on the y-axis.
+**`06_income_vs_usage.ipynb`** asks whether busier stations sit in higher-income neighborhoods. Each point is a station in the study area: total trips started in 2024 on the x-axis, and the median household income of its census tract on the y-axis.
 
 ---
 
@@ -123,24 +123,24 @@ The monthly tables are combined. A file can hold a few trips that started in the
 
 ### 4. Census data for each tract
 
-The census numbers are the **ACS 2020–2024 5-year estimates** for every Suffolk County census tract.
+The census numbers are the **ACS 2020–2024 5-year estimates** for every census tract in Suffolk, Middlesex and Norfolk Counties.
 
 The team first downloaded **ACS 1-year** tables. Those describe the whole city in one row, because the 1-year survey is only published for areas of 65,000 people or more, so it has no tracts and cannot compare neighborhoods.
 
 A tract the Census could not estimate income for stays **missing** (`NaN`), never zero, so it cannot fall into the lowest income group by mistake.
 
-### 5. Boston's tracts, and which tract each station is in
+### 5. The study area's tracts, and which tract each station is in
 
-* Suffolk County also contains Chelsea, Revere and Winthrop. A tract counts as **Boston** if its centroid is inside the City of Boston boundary. That gives **204 Boston tracts**.
-* Two tracts are shaped so irregularly that their centroid falls outside the city line: 9801.01 (the Logan Airport area) and 9815.01 (the Harbor Islands). They are left out. Neither has residents or a station.
-* A tract counts as **residential** if at least 500 people live there (**190 tracts**).
-* Each station is matched to the tract it sits in with a spatial join. **281 of the 529 stations** are in Boston; the rest are in Cambridge, Somerville, Brookline and other towns the system serves.
+* The study area is **Suffolk, Middlesex and Norfolk Counties**. It includes the City of Boston and the surrounding cities and towns in those counties, such as Cambridge, Somerville, Brookline and Chelsea. A tract is in the study area if it lies in one of the three counties. That gives **745 tracts**.
+* The study area's outline is the union of those tracts. A station is in the study area if it falls inside that outline.
+* A tract counts as **residential** if at least 500 people live there (**724 tracts**).
+* Each station is matched to the tract it sits in with a spatial join. **509 of the 529 stations** are in the study area, and each of them falls in a tract. The other 20 are 18 stations in Salem, one in Hingham, and one at The Eddy (New St at Sumner St). The Eddy station is about 33 feet outside the outline, because the Census boundary files are simplified along the shoreline. It is counted as outside the study area.
 
-Every layer is converted to `EPSG:2249` (NAD83 / Massachusetts Mainland, in feet) before any spatial test. It is Boston's equivalent of the `EPSG:2227` used for Berkeley in class.
+Every layer is converted to `EPSG:2249` (NAD83 / Massachusetts Mainland, in feet) before any spatial test. It is the Massachusetts version of the `EPSG:2227` used for Berkeley in class.
 
 ### 6. Trips per tract
 
-A tract's trips are the trips started at the stations inside it. Tracts with no station are kept, with zeros: **65 of the 204 Boston tracts have no station**.
+A tract's trips are the trips started at the stations inside it. Tracts with no station are kept, with zeros: **498 of the 745 tracts have no station**.
 
 ### 7. Save
 
@@ -152,7 +152,7 @@ The notebook writes the tables below to `data/clean/`.
 
 All counts are **trips started** in 2024, unless a column says otherwise. `GEOID` is the 11-character census tract code (state, county, tract), stored as text so it keeps its full form.
 
-**`boston_tracts.csv`** and **`boston_tracts.geojson`**: one row per Boston tract (204 rows). The GeoJSON has the same columns plus each tract's shape, for mapping.
+**`study_area_tracts.csv`** and **`study_area_tracts.geojson`**: one row per tract in the study area (745 rows). The GeoJSON has the same columns plus each tract's shape, for mapping.
 
 | Column | Meaning |
 |---|---|
@@ -168,7 +168,7 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 | `trips_started` | trips started at those stations in 2024 |
 | `trips_per_1k_residents` | trips started per 1,000 residents; blank for non-residential tracts |
 
-**`tract_trips_by_month.csv`**: one row per Boston tract (204 rows), one column per month (`2024-01` to `2024-12`) holding the trips started there.
+**`tract_trips_by_month.csv`**: one row per tract in the study area (745 rows), one column per month (`2024-01` to `2024-12`) holding the trips started there.
 
 **`stations.csv`**: one row per station (529 rows)
 
@@ -178,8 +178,8 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 | `lat`, `lon` | typical location, in degrees |
 | `names_used` | number of different names recorded for the station |
 | `first_month`, `last_month`, `months_active` | when trips were started from the station |
-| `in_boston` | `True` if the station is inside the City of Boston |
-| `GEOID` | the tract the station is in (blank outside Boston) |
+| `in_study_area` | `True` if the station is inside Suffolk, Middlesex or Norfolk County |
+| `GEOID` | the tract the station is in (blank outside the study area) |
 
 **`station_month.csv`**: one row per station per month (5,736 rows)
 
@@ -188,7 +188,7 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 | `station_id`, `month` | the station, and the month as `YYYY-MM` |
 | `trips_started`, `trips_ended` | trips starting and ending at the station |
 | `member_trips`, `ebike_trips`, `weekend_trips` | trips started by members, on e-bikes, and on Saturdays or Sundays |
-| `in_boston`, `GEOID` | as in `stations.csv` |
+| `in_study_area`, `GEOID` | as in `stations.csv` |
 
 **`cleaning_log.csv`**: for each monthly file, the rows in, the rows each rule removed, and the rows out, plus a total row.
 
@@ -199,8 +199,8 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 | Data | Source | Version |
 |---|---|---|
 | Bluebikes trips | [Bluebikes system data](https://bluebikes.com/system-data); files at `https://s3.amazonaws.com/hubway-data/` | January to December 2024 |
-| Census data | American Community Survey, downloaded from the [Census Reporter API](https://censusreporter.org): `https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B19013,B01003,B03002,B08201&geo_ids=140|05000US25025` | ACS 2020–2024 5-year |
-| Tract and city boundaries | [Census cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | 2023, Massachusetts, 1:500,000 |
+| Census data | American Community Survey, downloaded from the [Census Reporter API](https://censusreporter.org): `https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B19013,B01003,B03002,B08201&geo_ids=140|05000US25025` (Suffolk), `…&geo_ids=140|05000US25017` (Middlesex) and `…&geo_ids=140|05000US25021` (Norfolk) | ACS 2020–2024 5-year |
+| Tract boundaries | [Census cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | 2023, Massachusetts, 1:500,000 |
 
 ---
 
