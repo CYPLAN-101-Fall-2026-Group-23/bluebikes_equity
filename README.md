@@ -78,7 +78,7 @@ Run `00` and `01` first so the cleaned tables exist. Notebooks `02`–`06` are t
 
 **`01_clean_data.ipynb`** cleans the raw trips, joins stations to census tracts in the study area and ACS income, and writes the tables in `data/clean/`. It is the pipeline notebook, not a chart notebook. See [How the cleaning notebook works](#how-the-cleaning-notebook-works) for the full steps.
 
-**`02_visualizing_stations.ipynb`** maps Bluebikes stations onto the census tracts of the study area. One map shows station locations alone; another overlays them on a choropleth of tract median household income; a third sizes or colors stations by how many trips they started in 2024 (including a log-scaled version so busy downtown stations do not wash out quieter ones).
+**`02_visualizing_stations.ipynb`** maps Bluebikes stations onto the census tracts that contain a station. One map shows station locations alone; another overlays them on a choropleth of tract median household income; a third sizes or colors stations by how many trips they started in 2024 (including a log-scaled version so busy downtown stations do not wash out quieter ones).
 
 **`03_visualizing_trip_statistics.ipynb`** measures straight-line start-to-end distance for trips (projected to Massachusetts Mainland feet). It produces a histogram of those distances so you can see how short most rides are and where the long tail sits.
 
