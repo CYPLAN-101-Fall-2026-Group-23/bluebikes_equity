@@ -8,4 +8,6 @@ pyproj==3.7.1
 pyarrow==26.0.0
 matplotlib==3.11.2
 lonboard==0.17.0
+anywidget==0.11.0
+ipywidgets==8.1.9
 jupyter
