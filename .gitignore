@@ -223,7 +223,7 @@ __marimo__/
 # Rebuild with: notebooks/00_download_trips.ipynb
 data/raw/bluebikes/
 
-# Clean trip-level files, also large. Rebuild with: notebooks/01_clean_data.ipynb
+# Clean trip-level files, also large. Rebuild with: notebooks/01_clean_trips.ipynb
 data/interim/
 
 # Python and Jupyter clutter
@@ -234,3 +234,6 @@ __pycache__/
 
 # Local folders created by the Claude Code assistant (worktrees, settings); not project files
 .claude/
+
+# George's private project log; kept locally, not part of the project
+context.md
