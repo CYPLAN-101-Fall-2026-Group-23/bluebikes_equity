@@ -2,101 +2,103 @@
 
 **Spatial and demographic equity in the Boston-area Bluebikes network, 2024**
 
-CP 101 final project · George Huang, Oliver Kirk, Handson Li, Shaan Patel
+CP 101 final project · Group 23 · Track B · George Huang, Oliver Kirk, Handson Li, Shaan Patel
 
-Across Suffolk, Middlesex and Norfolk Counties in 2024, do Bluebikes stations and trips concentrate in higher-income neighborhoods, and who lives in the areas with the least bikeshare activity?
+**Website:** https://cyplan-101-fall-2026-group-23.github.io/bluebikes_equity/
 
-This repository holds the code and the **cleaned** data. The raw trip files are too large for GitHub, so a notebook downloads them from Bluebikes. Anyone can rebuild every cleaned file from scratch with the steps below.
+**Research question.** Do Bluebikes stations and trips concentrate in higher-income neighborhoods, and who lives in the neighborhoods that use Bluebikes the least?
 
 ---
 
-## Reproduce the cleaned data
+## Run it
 
-You need **Python 3.11 or newer**, about **2 GB of free disk space**, and about 2 GB of memory. The whole process takes about five minutes.
-
-**1. Get the code**
+You need **Python 3.11 or newer**. Everything runs from one notebook, `main.ipynb`, in the project folder.
 
 ```bash
-git clone <this repository's URL>
-cd bluebikes-equity
-```
-
-**2. Create an environment and install the packages**
-
-```bash
+git clone https://github.com/CYPLAN-101-Fall-2026-Group-23/bluebikes_equity.git
+cd bluebikes_equity
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+jupyter lab main.ipynb
 ```
 
-`requirements.txt` pins the exact versions the results were made with.
+Then choose **Kernel → Restart & Run All**. It takes about 15 seconds and needs no edits: it rebuilds the census tables and study areas, then draws every figure into `visualizations/`.
 
-**3. Run the two notebooks, in order**
+**Rebuilding the trips from scratch.** The trip tables in `data/processed/` are already on GitHub, so `main.ipynb` uses them by default. To rebuild them from the raw Bluebikes files, set `REBUILD_TRIPS = True` near the top of `main.ipynb`. That downloads the 12 monthly files (about 1.1 GB, so allow 2 GB of disk space) and cleans them, which takes a few minutes.
 
-Open Jupyter (`jupyter lab`), then open each notebook and choose **Run All**:
-
-1. `notebooks/00_download_trips.ipynb` downloads the twelve 2024 trip files (about 1.1 GB) into `data/raw/bluebikes/`. It takes about a minute, and it skips files you already have.
-2. `notebooks/01_clean_data.ipynb` cleans them and writes the tables in `data/clean/`. It takes one to two minutes.
-
-**Check it worked:** the last line of `data/clean/cleaning_log.csv` should read
+**Check it worked:** the last line of `data/processed/cleaning_log.csv` should read
 
 ```
 all files,4751790,1435,17473,3702,0,123,4729057
 ```
 
-That is 4,751,790 raw trips in and 4,729,057 clean trips out. This was tested by starting from an empty folder holding only this repository, in a brand-new Python environment. All six cleaned files came out byte-for-byte identical.
+That is 4,751,790 raw trips in and 4,729,057 clean trips out.
 
 ---
 
-## What is in this repository
+## How the project is organized
+
+**Data processing happens in notebooks; analysis happens in Python modules.** `main.ipynb` runs both, in order.
 
 ```
-bluebikes-equity/
+bluebikes_equity/
+├── main.ipynb                    the entry point: runs everything, top to bottom
+├── index.md                      the GitHub Pages website
 ├── README.md
 ├── requirements.txt              exact package versions
-├── .gitignore                    keeps the large files off GitHub
-├── notebooks/                    download, clean, and analysis notebooks (see below)
-├── Visualizations/               saved figures from the analysis notebooks
+├── notebooks/                    DATA PROCESSING
+│   ├── 00_download_trips.ipynb   download the raw 2024 trips
+│   ├── 01_clean_trips.ipynb      clean and summarize the trips
+│   └── 02_build_geography.ipynb  census data, study areas, spatial joins
+├── analysis/                     ANALYSIS
+│   ├── config.py                 folders, CRS, study areas, colors: every setting, defined once
+│   ├── load.py                   read the processed tables, filtered to a study area
+│   ├── charts.py                 the static figures (Figures 1-9 and 12-14)
+│   ├── maps.py                   the interactive maps (Figures 10 and 11)
+│   ├── classify.py               quantile classes (mapclassify), used by every income and use group
+│   ├── equity.py                 no-station share, income fifths, who lives where use is lowest
+│   └── scale.py                  the tracts vs. block groups comparison (MAUP)
+├── visualizations/               every figure, named figNN_name, numbered as on the website
 └── data/
     ├── raw/
     │   ├── bluebikes/            NOT on GitHub: 12 monthly trip CSVs (made by notebook 00)
-    │   ├── acs/                  census data for each county, saved as downloaded
-    │   └── boundaries/           census tract shapefiles for Massachusetts
+    │   ├── acs/                  census tables, saved as downloaded
+    │   └── boundaries/           census tract and place shapefiles for Massachusetts
     ├── interim/                  NOT on GitHub: clean trips, one Parquet file per month (made by notebook 01)
-    └── clean/                    the cleaned tables the analysis uses
+    └── processed/                the small clean tables the analysis uses
 ```
 
-The raw trip files are 37 to 134 MB each, and GitHub refuses files over 100 MB. The clean trip files in `data/interim/` are also large. Both are listed in `.gitignore` and rebuilt by the notebooks. The census and boundary files are small (about 3 MB together), so they are stored in the repository and never need downloading. Everything in `data/clean/` adds up to about 1.5 MB.
+The raw trip files are 37 to 134 MB each, and GitHub refuses files over 100 MB, so they and the clean trip-level files are listed in `.gitignore` and rebuilt by the notebooks. Everything else, including `data/processed/` (about 3 MB), is on GitHub.
+
+### Settings that are the same everywhere (`analysis/config.py`)
+
+* **CRS:** every spatial step uses `EPSG:2249` (NAD83 / Massachusetts Mainland, in US survey feet), the Massachusetts version of the `EPSG:2227` used for Berkeley in class. It measures in feet, so distances and areas are real lengths.
+* **Study areas:** every result says which of the three it uses (see below).
+* **Colors:** one scheme per kind of data. Income is always purple quintiles, trips are always orange, two groups side by side are always blue and red, and missing data or zero trips is always gray.
+* **Figures:** a title in the same pattern (*what, study area, year*), axis labels with units, no rotated axis labels, no pie charts, and the data sources under each figure.
 
 ---
 
-## Notebooks
+## The three study areas
 
-Run `00` and `01` first so the cleaned tables exist. Notebooks `02`–`06` are the analysis and figure notebooks; save their plots into `Visualizations/` if you want static copies for the write-up.
+| Study area | What it is | Residential tracts | People |
+|---|---|---:|---:|
+| **Station network** (main) | Tracts that have a Bluebikes station, plus the tracts surrounded by them: the area Bluebikes actually serves | 299 | 1,088,514 |
+| **City of Boston** | Tracts whose center is inside the City of Boston | 190 | 665,485 |
+| **Three counties** | Every tract in Suffolk, Middlesex and Norfolk Counties | 724 | 3,152,611 |
 
-**`00_download_trips.ipynb`** downloads the twelve monthly 2024 Bluebikes trip files into `data/raw/bluebikes/`. It skips files that are already present, so it is safe to re-run. It produces no figures.
+The station network is drawn in three steps: take every tract with a station, merge them into one shape and fill in any holes, and keep every tract whose center is inside that shape. Tracts with no station that are surrounded by station tracts stay in, as gaps inside the system; suburbs beyond its edge are left out.
 
-**`01_clean_data.ipynb`** cleans the raw trips, joins stations to census tracts in the study area and ACS income, and writes the tables in `data/clean/`. It is the pipeline notebook, not a chart notebook. See [How the cleaning notebook works](#how-the-cleaning-notebook-works) for the full steps.
-
-**`02_visualizing_stations.ipynb`** maps Bluebikes stations onto the census tracts that contain a station. One map shows station locations alone; another overlays them on a choropleth of tract median household income; a third sizes or colors stations by how many trips they started in 2024 (including a log-scaled version so busy downtown stations do not wash out quieter ones).
-
-**`03_visualizing_trip_statistics.ipynb`** measures straight-line start-to-end distance for trips (projected to Massachusetts Mainland feet). It produces a histogram of those distances so you can see how short most rides are and where the long tail sits.
-
-**`04_time_of_day.ipynb`** looks at when people ride. One histogram shows trips by hour of day for trips started in the study area in 2024; a second compares average trips per hour on weekdays versus weekends, so commute peaks and weekend patterns are easier to tell apart.
-
-**`05_membership_vs_time.ipynb`** splits the same hourly pattern by membership type. It overlays member and casual trip starts by hour to show whether pass holders and pay-per-ride users concentrate at different times of day.
-
-**`06_income_vs_usage.ipynb`** asks whether busier stations sit in higher-income neighborhoods. Each point is a station in the study area: total trips started in 2024 on the x-axis, and the median household income of its census tract on the y-axis.
+A tract is **residential** if at least 500 people live there. The others are parks, the airport and islands, where a per-resident rate would be meaningless.
 
 ---
 
-## How the cleaning notebook works
+## Data processing (the notebooks)
 
-`01_clean_data.ipynb` works **one month at a time**. Each monthly file is cleaned, summarized and saved before the next is read, so the computer never holds all 4.7 million trips at once. It has seven sections.
+### `01_clean_trips.ipynb`
 
-### 1. Clean and summarize each month
-
-The loop reads each file, turns the start and end times into datetimes, and works out each trip's length and month. It then removes rows by five rules, one at a time, recording how many each rule removed in `cleaning_log.csv`:
+Works **one month at a time**, so the computer never holds all 4.7 million trips at once. It removes rows by five rules, one at a time, and records how many each rule removed in `cleaning_log.csv`:
 
 | Rule | Removed in 2024 | Why |
 |---|---:|---|
@@ -104,59 +106,48 @@ The loop reads each file, turns the start and end times into datetimes, and work
 | 2. Shorter than 1 minute | 17,473 | January to May include these trips and June to December do not, because Bluebikes changed how it exports data in June 2024. Removing them from every month keeps the months comparable. This also removes trips that seem to end before they start. |
 | 3. Longer than 24 hours | 3,702 | Almost always a lost or unreturned bike, not a ride. |
 | 4. Started outside 2024 | 0 | A file can include trips from just before midnight at the end of the previous month. None fell outside 2024, but the rule stays in case the study period changes. |
-| 5. Already in the previous month's file | 123 | Rides that crossed midnight on May 31 appear in **both** the May and the June file. They are the same trips, so the first copy is kept, as in Lab 6. A ride lasts at most 24 hours, so a copy can only be in the neighboring file. |
+| 5. Already in the previous month's file | 123 | Rides that crossed midnight on May 31 appear in **both** the May and the June file. They are the same trips, so the first copy is kept, as in Lab 6. |
 
 In total, 22,733 of 4,751,790 trips (0.48%) are removed. Trips with a start station but no end station (about 0.1%) are **kept**, because trips are counted by where they start.
 
-After cleaning, the loop saves the month's trips to `data/interim/` and makes three small tables for that month: trips started at each station, trips ended at each station, and each name a station was recorded under with its typical location.
+It also measures each trip's **straight-line distance** (start and end points projected to EPSG:2249). It is left blank for trips with no end station and for round trips that end where they started (4,557,834 one-way trips have a distance in the station network).
 
-A sanity check then confirms that no ride is left in two files.
+Each station gets one name (the one used for the most trips; 12 stations had more than one) and one location (the median of its monthly median locations).
 
-### 2. One row per station
+### `02_build_geography.ipynb`
 
-* **Name:** the name used for the most trips. Twelve stations were recorded under more than one name.
-* **Location:** the median of the station's monthly median locations. Recorded coordinates shift slightly from trip to trip, and the median ignores the odd outlier.
+Only reads files that are on GitHub, so it runs without the raw trips.
 
-### 3. Trips per station per month
-
-The monthly tables are combined. A file can hold a few trips that started in the previous month, so one station and month can appear twice; adding them with `groupby().sum()` merges them.
-
-### 4. Census data for each tract
-
-The census numbers are the **ACS 2020–2024 5-year estimates** for every census tract in Suffolk, Middlesex and Norfolk Counties.
-
-The team first downloaded **ACS 1-year** tables. Those describe the whole city in one row, because the 1-year survey is only published for areas of 65,000 people or more, so it has no tracts and cannot compare neighborhoods.
-
-A tract the Census could not estimate income for stays **missing** (`NaN`), never zero, so it cannot fall into the lowest income group by mistake.
-
-### 5. The study area's tracts, and which tract each station is in
-
-* The study area is **Suffolk, Middlesex and Norfolk Counties**. It includes the City of Boston and the surrounding cities and towns in those counties, such as Cambridge, Somerville, Brookline and Chelsea. A tract is in the study area if it lies in one of the three counties. That gives **745 tracts**.
-* The study area's outline is the union of those tracts. A station is in the study area if it falls inside that outline.
-* A tract counts as **residential** if at least 500 people live there (**724 tracts**).
-* Each station is matched to the tract it sits in with a spatial join. **509 of the 529 stations** are in the study area, and each of them falls in a tract. The other 20 are 18 stations in Salem, one in Hingham, and one at The Eddy (New St at Sumner St). The Eddy station is about 33 feet outside the outline, because the Census boundary files are simplified along the shoreline. It is counted as outside the study area.
-
-Every layer is converted to `EPSG:2249` (NAD83 / Massachusetts Mainland, in feet) before any spatial test. It is the Massachusetts version of the `EPSG:2227` used for Berkeley in class.
-
-### 6. Trips per tract
-
-A tract's trips are the trips started at the stations inside it. Tracts with no station are kept, with zeros: **498 of the 745 tracts have no station**.
-
-### 7. Save
-
-The notebook writes the tables below to `data/clean/`.
+1. **Census data** for every tract in the three counties: ACS 2020–2024 5-year estimates. The team first downloaded ACS 1-year tables, but those describe the whole city in one row (the 1-year survey is only published for areas of 65,000 people or more), so they cannot compare neighborhoods. A tract the Census could not estimate income for stays **missing** (`NaN`), never zero, so it cannot fall into the lowest income group by mistake.
+2. **City or town** of each tract: the Census place its center falls in (a spatial join of tract centers to places). This gives the City of Boston study area.
+3. **Which tract each station is in:** a left spatial join of station points to tract polygons (`within`). 509 of the 529 stations are in the three counties, and all 509 fall in a tract. The other 20 are 18 stations in Salem, one in Hingham, and one at The Eddy, about 33 feet outside the simplified shoreline.
+4. **Trips per tract:** the trips started at the stations inside it. Tracts with no station are kept, with zeros: they are the possible equity gap.
+5. **The station network** (see above).
+6. **Block groups** for the scale check: ACS income and population for every block group, each station's block group (same kind of spatial join; 485 stations are in a network block group), and the median margin of error of block group income (37% of the estimate).
 
 ---
 
-## The cleaned data
+## The processed data (`data/processed/`)
 
-All counts are **trips started** in 2024, unless a column says otherwise. `GEOID` is the 11-character census tract code (state, county, tract), stored as text so it keeps its full form.
+All counts are **trips started** in 2024, unless a column says otherwise. `GEOID` is the census code, stored as text so it keeps its leading digits (11 characters for a tract, 12 for a block group).
 
-**`study_area_tracts.csv`** and **`study_area_tracts.geojson`**: one row per tract in the study area (745 rows). The GeoJSON has the same columns plus each tract's shape, for mapping.
+| File | One row per | Made by | Key columns |
+|---|---|---|---|
+| `cleaning_log.csv` | monthly file, plus a total | 01 | rows in, rows removed by each rule, rows out |
+| `stations.csv` | station (529) | 01 | `station_id`, `station_name`, `lat`, `lon`, `names_used`, `first_month`, `last_month`, `months_active` |
+| `station_month.csv` | station and month (5,736) | 01 | `trips_started`, `trips_ended`, `member_trips`, `ebike_trips`, `weekend_trips` |
+| `station_hour.csv` | station, hour, weekend, member | 01 | `trips` |
+| `station_distance.csv` | station and half-mile distance band | 01 | `distance_band` (0 = 0 to 0.5 miles ... 8 = 4 miles or more), `trips` |
+| `station_areas.csv` | station (529) | 02 | `in_study_area` (in the three counties), `GEOID` (tract), `bg_GEOID` (block group) |
+| `tracts.csv` / `tracts.geojson` | tract in the three counties (745) | 02 | see below |
+| `tract_trips_by_month.csv` | tract (745) | 02 | one column per month, `2024-01` to `2024-12` |
+| `block_groups.csv` | block group in the three counties (2,362) | 02 | `population`, `median_hh_income`, `income_moe`, `in_network`, `stations`, `trips_started` |
+
+**`tracts.csv` columns**
 
 | Column | Meaning |
 |---|---|
-| `GEOID`, `NAMELSAD` | tract code and name |
+| `GEOID`, `NAMELSAD`, `COUNTYFP`, `municipality` | tract code and name, county code, city or town |
 | `population` | total population (ACS table B01003) |
 | `median_hh_income` | median household income in dollars (B19013); blank when not estimated |
 | `income_top_coded` | `True` when income shows as $250,001, the ACS's way of writing "$250,000 or more" |
@@ -164,33 +155,34 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 | `pct_white_nh`, `pct_black_nh`, `pct_asian_nh`, `pct_hispanic` | the same, as percentages of `race_total` |
 | `households`, `hh_no_vehicle`, `pct_hh_no_vehicle` | households, and households with no vehicle (B08201) |
 | `residential` | `True` if at least 500 people live in the tract |
+| `in_network`, `in_boston` | `True` if the tract is in the station network, or in the City of Boston |
 | `stations` | stations in the tract with at least one trip started in 2024 |
-| `trips_started` | trips started at those stations in 2024 |
-| `trips_per_1k_residents` | trips started per 1,000 residents; blank for non-residential tracts |
+| `trips_started`, `trips_per_1k_residents` | trips started there in 2024, and per 1,000 residents (blank for non-residential tracts) |
 
-**`tract_trips_by_month.csv`**: one row per tract in the study area (745 rows), one column per month (`2024-01` to `2024-12`) holding the trips started there.
+---
 
-**`stations.csv`**: one row per station (529 rows)
+## Figures
 
-| Column | Meaning |
-|---|---|
-| `station_id`, `station_name` | Bluebikes' station code and its most-used name |
-| `lat`, `lon` | typical location, in degrees |
-| `names_used` | number of different names recorded for the station |
-| `first_month`, `last_month`, `months_active` | when trips were started from the station |
-| `in_study_area` | `True` if the station is inside Suffolk, Middlesex or Norfolk County |
-| `GEOID` | the tract the station is in (blank outside the study area) |
+Each figure is made by one function and saved as `visualizations/figNN_name`. The numbers match the website.
 
-**`station_month.csv`**: one row per station per month (5,736 rows)
+| # | Figure | Function |
+|---|---|---|
+| 1 | Stations by city or town | `charts.fig01_stations_by_municipality` |
+| 2 | Trips started and ended at each station | `charts.fig02_trips_per_station` |
+| 3 | Trips by hour of the day | `charts.fig03_trips_by_hour` |
+| 4 | Trips by hour, weekdays vs. weekends | `charts.fig04_weekday_vs_weekend` |
+| 5 | Trips by hour, members vs. casual riders | `charts.fig05_member_vs_casual` |
+| 6 | One-way trips by straight-line distance | `charts.fig06_trip_distance` |
+| 7 | Trips per 1,000 residents in the three counties (gray = no station) | `charts.fig07_coverage_three_counties` |
+| 8 | Median household income and stations | `charts.fig08_income_and_stations` |
+| 9 | Station use vs. tract income | `charts.fig09_station_use_vs_income` |
+| 10 | Interactive (lonboard, month slider): trips per 1,000 residents by tract and month | `maps.fig10_trips_by_month_map` |
+| 11 | Interactive (lonboard): trips per station and tract income | `maps.fig11_station_income_map` |
+| 12 | Trips per resident by income fifth, three study areas | `charts.fig12_income_fifths_by_area` |
+| 13 | Who lives where use is lowest | `charts.fig13_who_lives_where_use_is_lowest` |
+| 14 | Scale check: tracts vs. block groups (MAUP) | `charts.fig14_scale_check` |
 
-| Column | Meaning |
-|---|---|
-| `station_id`, `month` | the station, and the month as `YYYY-MM` |
-| `trips_started`, `trips_ended` | trips starting and ending at the station |
-| `member_trips`, `ebike_trips`, `weekend_trips` | trips started by members, on e-bikes, and on Saturdays or Sundays |
-| `in_study_area`, `GEOID` | as in `stations.csv` |
-
-**`cleaning_log.csv`**: for each monthly file, the rows in, the rows each rule removed, and the rows out, plus a total row.
+**Classification.** Every income and use group comes from one function, `analysis/classify.py`, which uses mapclassify's `Quantiles` scheme (as in Assignment 4). Income maps use quintiles (five groups with the same number of tracts). The trips-per-resident maps use quantiles, with zero (or no station) as its own gray class. Station circles use five fixed classes with round-number breaks (under 1,000; 1,000 to 5,000; 5,000 to 10,000; 10,000 to 20,000; over 20,000 trips).
 
 ---
 
@@ -199,8 +191,9 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 | Data | Source | Version |
 |---|---|---|
 | Bluebikes trips | [Bluebikes system data](https://bluebikes.com/system-data); files at `https://s3.amazonaws.com/hubway-data/` | January to December 2024 |
-| Census data | American Community Survey, downloaded from the [Census Reporter API](https://censusreporter.org): `https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B19013,B01003,B03002,B08201&geo_ids=140|05000US25025` (Suffolk), `…&geo_ids=140|05000US25017` (Middlesex) and `…&geo_ids=140|05000US25021` (Norfolk) | ACS 2020–2024 5-year |
-| Tract boundaries | [Census cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | 2023, Massachusetts, 1:500,000 |
+| Tract census data | American Community Survey, downloaded from the [Census Reporter API](https://censusreporter.org): `https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B19013,B01003,B03002,B08201&geo_ids=140|05000US25025` (Suffolk), `…&geo_ids=140|05000US25017` (Middlesex) and `…&geo_ids=140|05000US25021` (Norfolk) | ACS 2020–2024 5-year |
+| Block group census data | Census Reporter, tables B19013 and B01003, every block group in the three counties | ACS 2020–2024 5-year |
+| Tract and place boundaries | [Census cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | 2023, Massachusetts, 1:500,000 |
 
 ---
 
@@ -208,7 +201,8 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 
 * **Trips measure use, not access.** Trips started in a tract count everyone who rides from there, not only the people who live there. Downtown tracts such as those around South Station and Government Center look busy because people who work there ride from them.
 * **Student tracts.** Tracts near Northeastern, Wentworth and the Longwood colleges show low household incomes but heavy bikeshare use, because students have low household incomes. Income alone is a rough measure of need there.
-* **Neighborhoods, not riders.** The trip data says nothing about who the rider is. Linking a trip to its tract's income describes the neighborhood, not the person, and concluding something about individuals from it is the ecological fallacy.
+* **Neighborhoods, not riders.** The trip data says nothing about who the rider is. Linking a trip to its tract's income or race describes the neighborhood, not the person, and concluding something about individuals from it is the ecological fallacy.
+* **The boundary changes the answer (MAUP).** Whether richer neighborhoods ride more depends on the study area (Figure 12). Changing the size of the units, from tracts to block groups, changes the result much less (Figure 14).
 * **Daylight saving time.** The timestamps have no time zone. Trips that cross the November 3 clock change can seem to end before they start (37 trips, removed by rule 2), and trips that cross the March 10 change look one hour longer than they were.
 * **Different years of data.** The census estimates cover 2020–2024, the boundaries are from 2023, and the trips are from 2024. All three use the 2020 census tracts, so the tracts line up.
 
@@ -216,6 +210,6 @@ All counts are **trips started** in 2024, unless a column says otherwise. `GEOID
 
 ## Extending to other years
 
-Change `STUDY_YEAR` at the top of **both** notebooks, then run them again.
+Change `STUDY_YEAR` in `analysis/config.py`, set `REBUILD_TRIPS = True` in `main.ipynb`, and run it again.
 
-**Before 2024, check the file format first.** Bluebikes changed its file format in April 2023. Files up to March 2023 use different column names (`tripduration`, `starttime`, `usertype`, `bikeid`, `postal code`), and their station IDs are numbers such as `386` instead of codes such as `A32011`. The notebook does not handle the older format yet.
+**Before 2024, check the file format first.** Bluebikes changed its file format in April 2023. Files up to March 2023 use different column names (`tripduration`, `starttime`, `usertype`, `bikeid`, `postal code`), and their station IDs are numbers such as `386` instead of codes such as `A32011`. The notebooks do not handle the older format yet.
