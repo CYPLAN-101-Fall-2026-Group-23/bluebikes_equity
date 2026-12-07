@@ -2,6 +2,8 @@
 
 import pandas as pd
 
+from analysis.classify import quantile_groups
+
 
 def compare_by_income(units, stations, station_unit_column):
     """Split areas into five income groups and count people, stations and trips in each.
@@ -19,17 +21,18 @@ def compare_by_income(units, stations, station_unit_column):
     trips in that group, and trips per 1,000 residents.
     """
     units = units.dropna(subset=["median_hh_income"]).copy()
-    units["income_group"] = pd.qcut(units["median_hh_income"], q=5, labels=[1, 2, 3, 4, 5])
+    groups, edges = quantile_groups(units["median_hh_income"], k=5)
+    units["income_group"] = groups
 
     # give each station the income group of the area it sits in
     stations = stations.merge(units[["GEOID", "income_group"]], left_on=station_unit_column, right_on="GEOID",
                               suffixes=("_station", ""))
 
     table = pd.DataFrame({
-        "areas": units.groupby("income_group", observed=True)["GEOID"].count(),
-        "people": units.groupby("income_group", observed=True)["population"].sum(),
-        "stations": stations.groupby("income_group", observed=True)["station_id"].count(),
-        "trips": stations.groupby("income_group", observed=True)["trips_started"].sum(),
+        "areas": units.groupby("income_group")["GEOID"].count(),
+        "people": units.groupby("income_group")["population"].sum(),
+        "stations": stations.groupby("income_group")["station_id"].count(),
+        "trips": stations.groupby("income_group")["trips_started"].sum(),
     })
 
     shares = (table / table.sum() * 100).round(1)

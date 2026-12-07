@@ -4,7 +4,7 @@ Every function takes a table of tracts (from analysis.load.area_tracts), so the 
 calculation can be repeated for each study area.
 """
 
-import pandas as pd
+from analysis.classify import quantile_groups
 
 
 def no_station_share(tracts):
@@ -29,9 +29,10 @@ def trips_by_income_fifth(tracts):
     trips per resident, and the share (%) of stations and trips in that group.
     """
     tracts = tracts.dropna(subset=["median_hh_income"]).copy()
-    tracts["income_group"] = pd.qcut(tracts["median_hh_income"], q=5, labels=[1, 2, 3, 4, 5])
+    groups, edges = quantile_groups(tracts["median_hh_income"], k=5)
+    tracts["income_group"] = groups
 
-    table = tracts.groupby("income_group", observed=True).agg(
+    table = tracts.groupby("income_group").agg(
         tracts=("GEOID", "count"),
         people=("population", "sum"),
         stations=("stations", "sum"),
@@ -56,10 +57,11 @@ def profile_by_use_third(tracts):
     and average stations per tract.
     """
     tracts = tracts[tracts["stations"] > 0].copy()
-    tracts["use_group"] = pd.qcut(tracts["trips_per_1k_residents"], q=3, labels=["least used", "middle", "most used"])
+    groups, edges = quantile_groups(tracts["trips_per_1k_residents"], k=3)
+    tracts["use_group"] = groups
     tracts["black_or_hispanic"] = tracts["black_nh"] + tracts["hispanic"]
 
-    groups = tracts.groupby("use_group", observed=True)
+    groups = tracts.groupby("use_group")
     table = groups.agg(
         tracts=("GEOID", "count"),
         people=("population", "sum"),
@@ -76,5 +78,6 @@ def profile_by_use_third(tracts):
     table["pct_white_nh"] = (table["white_nh"] / table["race_total"] * 100).round(1)
     table["pct_hh_no_vehicle"] = (table["hh_no_vehicle"] / table["households"] * 100).round(1)
     table["stations_per_tract"] = table["stations_per_tract"].round(2)
+    table.index = ["least used", "middle", "most used"]    # groups 1, 2, 3
     return table[["tracts", "people", "pct_black_or_hispanic", "pct_white_nh", "pct_hh_no_vehicle",
                   "median_income", "stations_per_tract", "trips_per_1k_residents"]]

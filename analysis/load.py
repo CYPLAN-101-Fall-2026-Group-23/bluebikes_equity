@@ -92,8 +92,9 @@ def tract_trips_by_month(tracts):
     """Return trips started per tract and month, one row per tract and month, for the given tracts."""
     table = pd.read_csv(PROCESSED / "tract_trips_by_month.csv", dtype=ID_TYPES)
     table = table[table["GEOID"].isin(tracts["GEOID"])]
-    table = table.melt(id_vars="GEOID", var_name="month", value_name="trips")    # 12 columns become 12 rows
-    table["month_num"] = table["month"].str[-2:].astype(int)                     # "2024-07" becomes 7
+    # the file has one column per month; stack turns those 12 columns into 12 rows per tract
+    table = table.set_index("GEOID").stack().reset_index()
+    table.columns = ["GEOID", "month", "trips"]
     return table
 
 

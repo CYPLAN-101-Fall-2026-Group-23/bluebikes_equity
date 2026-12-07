@@ -15,9 +15,10 @@ import pandas as pd
 from matplotlib.patches import Patch
 
 from analysis import load
+from analysis.classify import quantile_groups
 from analysis.config import (
     VIS, AREAS, AREA_NAMES, AREA_COLORS, DATA_SOURCES, NO_DATA_GRAY, INCOME_COLORS, TRIP_COLORS,
-    STATION_COLOR, PAIR_COLORS, STATION_TRIP_BREAKS, STATION_TRIP_NAMES, STUDY_YEAR,
+    STATION_COLOR, PAIR_COLORS, TOWN_COLORS, STATION_TRIP_BREAKS, STATION_TRIP_NAMES, STUDY_YEAR,
 )
 from analysis.equity import trips_by_income_fifth, profile_by_use_third, no_station_share
 from analysis.scale import compare_by_income
@@ -29,22 +30,16 @@ DISTANCE_LABELS = ["0-0.5", "0.5-1", "1-1.5", "1.5-2", "2-2.5", "2.5-3", "3-3.5"
 TRACT_EDGE = "#ffffff"
 BACKGROUND = "#f2f2f2"    # tracts drawn only as a background
 
-plt.rcParams.update({
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "axes.titlesize": 12,
-    "axes.titleweight": "bold",
-    "font.size": 10,
-})
-
 
 # ---------------------------------------------------------------------------
 # Helpers used by several figures
 # ---------------------------------------------------------------------------
 
 def save(fig, filename, source=DATA_SOURCES):
-    """Add the data source under the figure, save it to visualizations/ and return it."""
-    fig.text(0.01, -0.02, source, fontsize=7, color="#555555", ha="left", va="top", wrap=True)
+    """Tidy the chart borders, add the data source under the figure, save it to visualizations/ and return it."""
+    for ax in fig.axes:
+        ax.spines[["top", "right"]].set_visible(False)    # as in Lab 12b
+    fig.text(0.01, -0.02, source, fontsize=7, color="#555555", ha="left", va="top")
     fig.savefig(VIS / filename, dpi=200, bbox_inches="tight")
     print("saved", filename)
     return fig
@@ -53,7 +48,8 @@ def save(fig, filename, source=DATA_SOURCES):
 def class_legend(ax, title, names, colors, loc="lower left"):
     """Draw a legend with one colored square per class."""
     handles = [Patch(facecolor=c, edgecolor="#999999", linewidth=0.4, label=n) for n, c in zip(names, colors)]
-    ax.legend(handles=handles, title=title, loc=loc, frameon=False, fontsize=8, title_fontsize=9, alignment="left")
+    ax.legend(handles=handles, title=title, loc=loc, frameon=False, fontsize=8, title_fontsize=9,
+              alignment="left")    # line the title up with the colored squares
 
 
 def income_classes(tracts):
@@ -61,10 +57,10 @@ def income_classes(tracts):
 
     Tracts with no income estimate are gray. Used by both income maps, so they match.
     """
-    groups, edges = pd.qcut(tracts["median_hh_income"], q=5, labels=False, retbins=True)
-    colors = [NO_DATA_GRAY if pd.isna(g) else INCOME_COLORS[int(g)] for g in groups]
-    # "\$" prints a dollar sign; a plain "$...$" pair would make matplotlib read the text as a math formula
-    names = ["\\$" + str(round(edges[i] / 1000)) + "k to \\$" + str(round(edges[i + 1] / 1000)) + "k" for i in range(5)]
+    groups, edges = quantile_groups(tracts["median_hh_income"], k=5)
+    all_colors = [NO_DATA_GRAY] + INCOME_COLORS              # class 0 (no estimate) is gray
+    colors = [all_colors[g] for g in groups]
+    names = [str(round(edges[i] / 1000)) + "k to " + str(round(edges[i + 1] / 1000)) + "k" for i in range(5)]
     return colors, names
 
 
@@ -89,15 +85,14 @@ def fig01_stations_by_municipality():
     stations = load.station_points(load.stations_in(tracts))
 
     towns = sorted(tracts["municipality"].dropna().unique())
-    palette = plt.colormaps["Set3"]
-    town_colors = {town: palette(i % 12) for i, town in enumerate(towns)}
+    town_colors = {town: TOWN_COLORS[i] for i, town in enumerate(towns)}    # one color per city or town
     tract_colors = [town_colors.get(town, NO_DATA_GRAY) for town in tracts["municipality"]]
 
     fig, ax = plt.subplots(figsize=(10, 8))
     tracts.plot(ax=ax, color=tract_colors, edgecolor="#777777", linewidth=0.3)
     stations.plot(ax=ax, color=STATION_COLOR, markersize=6)
     class_legend(ax, "City or town", towns, [town_colors[t] for t in towns], loc="upper left")
-    ax.get_legend().set_bbox_to_anchor((1.0, 1.0))
+    ax.get_legend().set_bbox_to_anchor((1.0, 1.0))    # put the legend just outside the map, on the right
     map_axes(ax, "Bluebikes stations by city or town, station network, " + str(STUDY_YEAR)
              + " (" + str(len(stations)) + " stations)")
     print(len(stations), "stations in", len(tracts), "network tracts,", len(towns), "cities and towns")
@@ -117,11 +112,9 @@ def fig02_trips_per_station():
         tracts.plot(ax=ax, color=BACKGROUND, edgecolor="#cccccc", linewidth=0.3)
         ordered.plot(ax=ax, color=[TRIP_COLORS[c] for c in trip_class], markersize=sizes[trip_class],
                      edgecolor="white", linewidth=0.2)
-        map_axes(ax, "Trips " + label + " at each station")
+        map_axes(ax, "Bluebikes trips " + label + " at each station, station network, " + str(STUDY_YEAR))
     class_legend(axes[0], "Trips in " + str(STUDY_YEAR) + " (fixed classes)", STATION_TRIP_NAMES, TRIP_COLORS)
-    fig.suptitle("Bluebikes trips started and ended at each station, station network, " + str(STUDY_YEAR),
-                 fontweight="bold", x=0.01, ha="left")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])    # leave room at the top for the overall title
+    fig.tight_layout()
     return save(fig, "fig02_trips_per_station.png")
 
 
@@ -148,7 +141,7 @@ def fig03_trips_by_hour():
 
 
 def butterfly(ax, left, right, left_name, right_name, xlabel):
-    """Draw two hourly series back to back: left goes left of zero, right goes right of it."""
+    """Draw two hourly series back to back, as in Lab 12b: left goes left of zero, right goes right of it."""
     hours = np.arange(24)
     ax.barh(hours, -left.values, height=1, align="edge", color=PAIR_COLORS[1], edgecolor="white", linewidth=0.8)
     ax.barh(hours, right.values, height=1, align="edge", color=PAIR_COLORS[0], edgecolor="white", linewidth=0.8)
@@ -218,25 +211,25 @@ def fig06_trip_distance():
 def fig07_coverage_three_counties():
     """Figure 7: trips per 1,000 residents in every tract of the three counties; gray = no station."""
     tracts = load.area_tracts("counties")
-    network = load.area_tracts("network").geometry.union_all()
+    network_outline = load.area_tracts("network").dissolve()    # the network as one shape (dissolve, Lab 07)
     stations = load.station_points(load.stations())
 
+    # quantile classes for tracts with a station; tracts with no station are class 0 (gray)
     has_station = tracts["stations"] > 0
-    groups, edges = pd.qcut(tracts.loc[has_station, "trips_per_1k_residents"], q=5, labels=False, retbins=True)
-    colors = pd.Series(NO_DATA_GRAY, index=tracts.index)
-    colors[has_station] = [TRIP_COLORS[g] for g in groups]
+    groups, edges = quantile_groups(tracts.loc[has_station, "trips_per_1k_residents"], k=5)
+    tracts["trip_class"] = 0
+    tracts.loc[has_station, "trip_class"] = groups
+    all_colors = [NO_DATA_GRAY] + TRIP_COLORS
     names = ["no station"] + [f"{edges[i]:,.0f} to {edges[i + 1]:,.0f}" for i in range(5)]
 
     fig, ax = plt.subplots(figsize=(9, 9))
-    tracts.plot(ax=ax, color=colors, edgecolor=TRACT_EDGE, linewidth=0.2)
-    for part in getattr(network, "geoms", [network]):
-        ax.plot(*part.exterior.xy, color="#000000", linewidth=0.8)
+    tracts.plot(ax=ax, color=[all_colors[c] for c in tracts["trip_class"]], edgecolor=TRACT_EDGE, linewidth=0.2)
+    network_outline.plot(ax=ax, facecolor="none", edgecolor="#000000", linewidth=0.8)
     stations.plot(ax=ax, color=STATION_COLOR, markersize=1.5)
     class_legend(ax, "Trips started per 1,000 residents\n(quantile classes; black line = station network)",
-                 names, [NO_DATA_GRAY] + TRIP_COLORS)
-    share = no_station_share(tracts)
+                 names, all_colors)
     map_axes(ax, "Trips per 1,000 residents, Suffolk, Middlesex and Norfolk Counties, " + str(STUDY_YEAR))
-    print(f"{share}% of residents in the three counties live in a tract with no station")
+    print(f"{no_station_share(tracts)}% of residents in the three counties live in a tract with no station")
     return save(fig, "fig07_coverage_three_counties.png")
 
 
@@ -249,7 +242,7 @@ def fig08_income_and_stations():
     fig, ax = plt.subplots(figsize=(9, 9))
     tracts.plot(ax=ax, color=colors, edgecolor=TRACT_EDGE, linewidth=0.3)
     stations.plot(ax=ax, color=STATION_COLOR, markersize=5)
-    class_legend(ax, "Median household income\n(quintiles; dots = stations)", names + ["no estimate"],
+    class_legend(ax, "Median household income, US dollars\n(quintiles; dots = stations)", names + ["no estimate"],
                  INCOME_COLORS + [NO_DATA_GRAY])
     map_axes(ax, "Bluebikes stations and median household income, station network, " + str(STUDY_YEAR))
     return save(fig, "fig08_income_and_stations.png")
@@ -287,7 +280,7 @@ def fig12_income_fifths_by_area():
     ax.set_xticklabels(["1\nlowest", "2", "3", "4", "5\nhighest"])
     ax.set_xlabel("Median household income group (quintiles of tracts, within each study area)")
     ax.set_ylabel("Trips started per resident in " + str(STUDY_YEAR))
-    ax.legend(frameon=False, title="Study area", alignment="left")
+    ax.legend(frameon=False, title="Study area")
     ax.set_title("Bluebikes trips per resident by neighborhood income, three study areas, " + str(STUDY_YEAR), loc="left")
     for area in AREAS:
         print(AREA_NAMES[area] + ":", list(tables[area]["trips_per_resident"]))
@@ -302,19 +295,21 @@ def fig13_who_lives_where_use_is_lowest():
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 4.5))
     panels = [
-        ("pct_black_or_hispanic", "Residents who are Black or Hispanic (%)", "{:.0f}%"),
+        ("pct_black_or_hispanic", "Residents who are Black or Hispanic (%)", "{:.1f}%"),
         ("median_income", "Median household income (US dollars)", "${:,.0f}"),
-        ("stations_per_tract", "Average stations per tract", "{:.1f}"),
+        ("stations_per_tract", "Average stations per tract", "{:.2f}"),
     ]
     for ax, (column, label, number_format) in zip(axes, panels):
-        bars = ax.bar(thirds, table[column], color=colors)
-        ax.bar_label(bars, labels=[number_format.format(v) for v in table[column]], padding=2, fontsize=9)
+        values = table[column]
+        ax.bar(thirds, values, color=colors)
+        for x, value in enumerate(values):    # write each bar's value just above it
+            ax.text(x, value, number_format.format(value), ha="center", va="bottom", fontsize=9)
+        ax.set_ylim(0, values.max() * 1.15)     # leave room above the tallest bar for its label
         ax.set_ylabel(label)
         ax.set_xlabel("Tracts by trips per resident (thirds)")
-        ax.margins(y=0.15)
     axes[1].yaxis.set_major_formatter(lambda y, _: f"${y / 1000:,.0f}k")
     fig.suptitle("Who lives where Bluebikes is used least: the " + str(table["tracts"].sum())
-                 + " tracts with a station, station network, " + str(STUDY_YEAR), fontweight="bold", x=0.01, ha="left")
+                 + " tracts with a station, station network, " + str(STUDY_YEAR), x=0.01, ha="left")
     fig.tight_layout()
     print(table.to_string())
     return save(fig, "fig13_who_lives_where_use_is_lowest.png")
@@ -335,7 +330,7 @@ def fig14_scale_check():
     for ax, column, label in zip(axes, ["stations", "trips"], ["Share of stations", "Share of trips"]):
         ax.bar(groups - width / 2, tract_table[column + " (%)"], width, label="Census tracts", color=PAIR_COLORS[0])
         ax.bar(groups + width / 2, bg_table[column + " (%)"], width, label="Block groups", color=PAIR_COLORS[1])
-        ax.axhline(20, color="#777777", linestyle="--", linewidth=1)
+        ax.axhline(20, color="#777777", linestyle="--", linewidth=1)    # 20%: an even split
         ax.set_xticks(groups)
         ax.set_xticklabels(["1\nlowest", "2", "3", "4", "5\nhighest"])
         ax.set_xlabel("Median household income group (quintiles)")
@@ -343,7 +338,7 @@ def fig14_scale_check():
     axes[0].set_ylabel("Percent of the total (%)")
     axes[0].legend(frameon=False)
     fig.suptitle("Bluebikes stations and trips by neighborhood income, tracts vs. block groups, station network, "
-                 + str(STUDY_YEAR), fontweight="bold", x=0.01, ha="left")
+                 + str(STUDY_YEAR), x=0.01, ha="left")
     fig.tight_layout()
     print("tracts:\n" + tract_table.to_string() + "\nblock groups:\n" + bg_table.to_string())
     return save(fig, "fig14_scale_check.png",

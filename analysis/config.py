@@ -9,9 +9,9 @@ from pathlib import Path
 # Folders
 # ---------------------------------------------------------------------------
 
-# The project folder is the folder above analysis/. Using this file's own location
-# means the paths work no matter which folder a notebook is started from.
-ROOT = Path(__file__).resolve().parent.parent
+# Makes the paths work whether Python is started from the project folder (main.ipynb)
+# or from notebooks/ (the processing notebooks)
+ROOT = Path(".") if Path("analysis").exists() else Path("..")
 
 DATA = ROOT / "data"
 RAW_TRIPS = DATA / "raw/bluebikes"         # 12 monthly trip CSVs, not on GitHub (notebook 00)
@@ -53,11 +53,21 @@ INCOME_COLORS = ["#dadaeb", "#bcbddc", "#9e9ac8", "#756bb1", "#54278f"]
 # Trips: light orange to dark brown, fewest to most (quantile or fixed classes)
 TRIP_COLORS = ["#fed98e", "#fe9929", "#ec7014", "#cc4c02", "#8c2d04"]
 
+# The same colors as [red, green, blue] numbers, which is how lonboard maps take them (Lab 11)
+NO_DATA_RGB = [200, 200, 200]
+INCOME_RGB = [[218, 218, 235], [188, 189, 220], [158, 154, 200], [117, 107, 177], [84, 39, 143]]
+TRIP_RGB = [[254, 217, 142], [254, 153, 41], [236, 112, 20], [204, 76, 2], [140, 45, 4]]
+
 STATION_COLOR = "#222222"  # plain station dots, when the dot shows only where a station is
 
 # Two groups compared side by side (members vs. casual riders, weekdays vs. weekends,
 # tracts vs. block groups): always these two colors, first group first.
 PAIR_COLORS = ["#2b8cbe", "#e34a33"]
+
+# Cities and towns in Figure 1: our own soft colors, one per place (the course asks us
+# not to use the default matplotlib palettes for categories)
+TOWN_COLORS = ["#cfe3d4", "#f6e7b4", "#d7cbe6", "#f2b8a2", "#b9d3ea", "#f7cf9c",
+               "#c8dd9b", "#f3c6dc", "#dcdcdc", "#c9a9cf", "#a9d8cf", "#efe08a"]
 
 # The three study areas, when they appear in one chart
 AREA_COLORS = {"network": "#54278f", "boston": "#2b8cbe", "counties": "#969696"}
@@ -69,12 +79,7 @@ STATION_TRIP_NAMES = ["under 1,000", "1,000 to 5,000", "5,000 to 10,000", "10,00
 
 DATA_SOURCES = (
     "Data: Bluebikes 2024 trip data (bluebikes.com/system-data); "
-    "U.S. Census Bureau, ACS 2020-2024 5-year estimates, via Census Reporter; "
+    "U.S. Census Bureau, ACS 2020-2024 5-year estimates, via Census Reporter;\n"
     "U.S. Census Bureau 2023 cartographic boundary files."
 )
 
-
-def hex_to_rgb(color):
-    """Turn "#54278f" into [84, 39, 143], the form lonboard maps need."""
-    color = color.lstrip("#")
-    return [int(color[0:2], 16), int(color[2:4], 16), int(color[4:6], 16)]

@@ -56,6 +56,7 @@ bluebikes_equity/
 │   ├── load.py                   read the processed tables, filtered to a study area
 │   ├── charts.py                 the static figures (Figures 1-9 and 12-14)
 │   ├── maps.py                   the interactive maps (Figures 10 and 11)
+│   ├── classify.py               quantile classes (mapclassify), used by every income and use group
 │   ├── equity.py                 no-station share, income fifths, who lives where use is lowest
 │   └── scale.py                  the tracts vs. block groups comparison (MAUP)
 ├── visualizations/               every figure, named figNN_name, numbered as on the website
@@ -175,13 +176,13 @@ Each figure is made by one function and saved as `visualizations/figNN_name`. Th
 | 7 | Trips per 1,000 residents in the three counties (gray = no station) | `charts.fig07_coverage_three_counties` |
 | 8 | Median household income and stations | `charts.fig08_income_and_stations` |
 | 9 | Station use vs. tract income | `charts.fig09_station_use_vs_income` |
-| 10 | Interactive: trips per 1,000 residents by tract and month | `maps.fig10_trips_by_month_map` |
-| 11 | Interactive: trips per station and tract income | `maps.fig11_station_income_map` |
+| 10 | Interactive, animated (Plotly): trips per 1,000 residents by tract and month | `maps.fig10_trips_by_month_map` |
+| 11 | Interactive (lonboard): trips per station and tract income | `maps.fig11_station_income_map` |
 | 12 | Trips per resident by income fifth, three study areas | `charts.fig12_income_fifths_by_area` |
 | 13 | Who lives where use is lowest | `charts.fig13_who_lives_where_use_is_lowest` |
 | 14 | Scale check: tracts vs. block groups (MAUP) | `charts.fig14_scale_check` |
 
-**Classification.** Income maps use quintiles (five groups with the same number of tracts). The trips-per-resident maps use quantiles, with zero (or no station) as its own gray class. Station circles use five fixed classes with round-number breaks (under 1,000; 1,000 to 5,000; 5,000 to 10,000; 10,000 to 20,000; over 20,000 trips).
+**Classification.** Every income and use group comes from one function, `analysis/classify.py`, which uses mapclassify's `Quantiles` scheme (as in Assignment 4). Income maps use quintiles (five groups with the same number of tracts). The trips-per-resident maps use quantiles, with zero (or no station) as its own gray class. Station circles use five fixed classes with round-number breaks (under 1,000; 1,000 to 5,000; 5,000 to 10,000; 10,000 to 20,000; over 20,000 trips).
 
 ---
 
