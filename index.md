@@ -22,3 +22,9 @@ Trips by time of day
 
 Stations and trips by income, tracts vs. block groups
 
+<iframe src="visualizations/maup_scale_check.html" width="100%" height="780" frameborder="0"></iframe>
+
+<iframe src="visualizations/trips_by_tract_month.html" width="100%" height="780" frameborder="0"></iframe>
+
+<iframe src="visualizations/trips_by_tract_month.html" width="100%" height="780" frameborder="0"></iframe>
+
