@@ -58,7 +58,7 @@ CP 101 final project · Group 23 · George Huang, Oliver Kirk, Handson Li, Shaan
 
 <iframe src="visualizations/fig10_trips_by_month_map.html" width="100%" height="900" frameborder="0"></iframe>
 
-**Figure 10 (interactive, animated).** Trips started per 1,000 residents, by tract and month. Press play or drag the slider to change the month; hover over a tract for details.
+**Figure 10 (interactive).** Trips started per 1,000 residents, by tract and month. Drag the slider to change the month; hover over a tract for details.
 
 <iframe src="visualizations/fig11_station_income_map.html" width="100%" height="900" frameborder="0"></iframe>
 

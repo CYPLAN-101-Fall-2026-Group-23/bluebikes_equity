@@ -176,7 +176,7 @@ Each figure is made by one function and saved as `visualizations/figNN_name`. Th
 | 7 | Trips per 1,000 residents in the three counties (gray = no station) | `charts.fig07_coverage_three_counties` |
 | 8 | Median household income and stations | `charts.fig08_income_and_stations` |
 | 9 | Station use vs. tract income | `charts.fig09_station_use_vs_income` |
-| 10 | Interactive, animated (Plotly): trips per 1,000 residents by tract and month | `maps.fig10_trips_by_month_map` |
+| 10 | Interactive (lonboard, month slider): trips per 1,000 residents by tract and month | `maps.fig10_trips_by_month_map` |
 | 11 | Interactive (lonboard): trips per station and tract income | `maps.fig11_station_income_map` |
 | 12 | Trips per resident by income fifth, three study areas | `charts.fig12_income_fifths_by_area` |
 | 13 | Who lives where use is lowest | `charts.fig13_who_lives_where_use_is_lowest` |

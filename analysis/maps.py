@@ -1,107 +1,30 @@
-"""The interactive maps (Figures 10 and 11 on the website).
+"""The interactive maps (Figures 10 and 11 on the website), made with lonboard (Labs 9 and 11).
 
-Figure 10 is an animated Plotly map with a month slider (animation_frame, as in the
-Week 9 Plotly Express lecture). Figure 11 is a lonboard map with hover details (as in
-Lab 11). Each is saved as a standalone HTML page in visualizations/, which the website
-shows in an iframe.
+Figure 10 has a month slider that drives lonboard's DataFilterExtension (Lab 11).
+Figure 11 shows details when you hover. Each is saved as a standalone HTML page in
+visualizations/, which the website shows in an iframe.
 """
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-import plotly.express as px
+from ipywidgets import HTML, IntRangeSlider, VBox, jsdlink
+from ipywidgets.embed import dependency_state, embed_minimal_html
 from lonboard import Map, PolygonLayer, ScatterplotLayer
+from lonboard.layer_extension import DataFilterExtension
 
 from analysis import load
 from analysis.classify import quantile_groups
 from analysis.config import (
-    VIS, DATA_SOURCES, NO_DATA_GRAY, NO_DATA_RGB, TRIP_COLORS, INCOME_RGB, TRIP_RGB,
-    STATION_TRIP_BREAKS, STATION_TRIP_NAMES, STUDY_YEAR,
+    VIS, DATA_SOURCES, NO_DATA_RGB, INCOME_RGB, TRIP_RGB, STATION_TRIP_BREAKS, STATION_TRIP_NAMES, STUDY_YEAR,
 )
 
-MAP_CENTER = {"lat": 42.35, "lon": -71.09}    # where the maps open
-MAP_ZOOM = 10.8
-CIRCLE_SIZES = [2.5, 4, 5.5, 7.5, 10]           # station circle radius for each trip class, in screen pixels
+MAP_VIEW = {"longitude": -71.09, "latitude": 42.35, "zoom": 10.8}    # where the maps open
+CIRCLE_SIZES = [2.5, 4, 5.5, 7.5, 10]    # station circle radius for each trip class, in screen pixels
 
 
 # ---------------------------------------------------------------------------
-# Figure 10: trips per 1,000 residents, by tract and month (animated)
-# ---------------------------------------------------------------------------
-
-def fig10_trips_by_month_map():
-    """Figure 10: trips started per 1,000 residents in each network tract, one frame per month.
-
-    Classification: quantiles, with zero as its own class. Many tract-months have no trips at
-    all, while a few downtown tracts pass several thousand trips per 1,000 residents, so an
-    equal-interval scale would put almost every tract in the lowest color. Tract-months with
-    zero trips get their own gray class, and the rest are split into five classes with the
-    same number of tract-months in each. The classes are set over all 12 months together,
-    so a color means the same thing in every month.
-    """
-    tracts = load.area_tracts("network")
-    tracts["geometry"] = tracts.simplify(30)    # drop detail under 30 feet, so the web page loads faster
-    tracts = tracts.to_crs(4326)                # web maps want longitude and latitude
-
-    by_month = load.tract_trips_by_month(tracts)
-    tract_months = by_month.merge(tracts[["GEOID", "NAMELSAD", "municipality", "population", "median_hh_income"]],
-                                  on="GEOID")
-    tract_months["trips_per_1k"] = (tract_months["trips"] / tract_months["population"] * 1000).round(1)
-
-    # class 0: no trips; classes 1 to 5: quantiles of the tract-months that had trips
-    has_trips = tract_months["trips_per_1k"] > 0
-    groups, edges = quantile_groups(tract_months.loc[has_trips, "trips_per_1k"], k=5)
-    tract_months["trip_class"] = 0
-    tract_months.loc[has_trips, "trip_class"] = groups
-
-    class_names = ["0 (no trips)", f"above 0 to {edges[1]:,.0f}"]
-    for i in range(1, 5):
-        class_names.append(f"{edges[i]:,.0f} to {edges[i + 1]:,.0f}")
-
-    # one solid block of color per class (0 to 5), instead of a smooth gradient
-    colors = [NO_DATA_GRAY] + TRIP_COLORS
-    color_scale = []
-    for i, color in enumerate(colors):
-        color_scale.append([i / 6, color])
-        color_scale.append([(i + 1) / 6, color])
-
-    fig = px.choropleth_map(
-        tract_months,
-        geojson=tracts[["GEOID", "geometry"]].__geo_interface__,    # the tract shapes
-        locations="GEOID",                       # the column of tract_months that names the tract
-        featureidkey="properties.GEOID",         # the matching name in the shapes
-        color="trip_class",
-        color_continuous_scale=color_scale,
-        range_color=[-0.5, 5.5],                 # class i sits in the middle of its color block
-        animation_frame="month",                 # one frame per month, with a play button and slider
-        hover_name="NAMELSAD",
-        hover_data={"municipality": True, "trips_per_1k": True, "trips": True, "median_hh_income": ":$,.0f",
-                    "trip_class": False, "GEOID": False, "month": False},
-        labels={"municipality": "City or town", "trips_per_1k": "Trips per 1,000 residents",
-                "trips": "Trips started", "median_hh_income": "Median household income", "month": "Month"},
-        map_style="carto-positron",
-        center=MAP_CENTER,
-        zoom=MAP_ZOOM,
-        opacity=0.85,
-        height=700,
-        title=("Bluebikes trips started per 1,000 residents, by census tract and month, station network, "
-               + str(STUDY_YEAR) + "<br><sup>Press play or drag the slider to change the month. "
-               "Hover over a tract for details.</sup>"),
-    )
-    fig.update_coloraxes(colorbar_title="Trips per 1,000<br>residents<br>(quantile classes,<br>0 shown separately)",
-                         colorbar_tickvals=[0, 1, 2, 3, 4, 5], colorbar_ticktext=class_names)
-    fig.update_traces(marker_line_color="white", marker_line_width=0.3)
-    fig.add_annotation(text=DATA_SOURCES.replace("\n", "<br>"), x=0, y=-0.12, xref="paper", yref="paper",
-                       showarrow=False, align="left", xanchor="left", font_size=10)
-    fig.update_layout(margin={"l": 20, "r": 20, "t": 80, "b": 120})
-
-    fig.write_html(VIS / "fig10_trips_by_month_map.html", include_plotlyjs="cdn")
-    print(len(tracts), "tracts x 12 months =", len(tract_months), "rows; classes:", class_names)
-    print("saved fig10_trips_by_month_map.html")
-    return fig
-
-
-# ---------------------------------------------------------------------------
-# Figure 11: trips per station on top of neighborhood income
+# Helpers
 # ---------------------------------------------------------------------------
 
 def legend_html(title, names, colors, round_dots=False):
@@ -118,6 +41,132 @@ def legend_html(title, names, colors, round_dots=False):
                  + ')"></span>' + name + "</span>")
     return html
 
+
+def one_value_slider_css(digits):
+    """Return CSS that makes a range slider look and work like a one-value slider.
+
+    Lonboard's filter needs a range, so the month slider is a range slider whose left end
+    stays at the lowest value. This CSS hides the left handle, stops clicks on the bar (so
+    only the right handle moves), hides the colored bar between the handles, and trims the
+    readout so it shows only the right number, for example "07" instead of "01 - 07".
+    It only changes sliders marked with slider.add_class("one-value-slider").
+
+    digits: how many digits the right number has, for example 2 for months 01 to 12
+    """
+    s = ".one-value-slider "
+    width = str(0.65 * digits) + "em"
+    return (
+        "<style>"
+        + s + ".noUi-handle-lower {display: none !important;}"
+        + s + ".noUi-base {pointer-events: none;}"
+        + s + ".noUi-handle-upper {pointer-events: auto;}"
+        + s + ".noUi-connect {background: transparent !important;}"
+        + s + ".widget-readout {display: flex !important; justify-content: flex-end; overflow: hidden;"
+        " width: " + width + " !important; min-width: 0 !important; max-width: " + width + " !important;}"
+        "</style>"
+    )
+
+
+def save_map_page(items, links, filename, title):
+    """Save a lonboard map, its title and its slider as one standalone HTML page.
+
+    Map.to_html() saves only the map, so a slider would stop working. This saves every
+    widget in items, plus the links that connect a slider to the map, in one file.
+
+    items:    the widgets to show, top to bottom (for example a title, a slider and a map)
+    links:    the jsdlink objects that connect each slider to its map layer
+    filename: the file name inside visualizations/
+    title:    the browser tab title
+    """
+    page = VBox(items)
+    embed_minimal_html(
+        VIS / filename,
+        views=[page],
+        title=title,
+        state=dependency_state([page] + links, drop_defaults=False),
+        drop_defaults=False,
+    )
+    print("saved", filename)
+    return page
+
+
+# ---------------------------------------------------------------------------
+# Figure 10: trips per 1,000 residents, by tract and month (month slider)
+# ---------------------------------------------------------------------------
+
+def fig10_trips_by_month_map():
+    """Figure 10: trips started per 1,000 residents in each network tract, with a month slider.
+
+    Classification: quantiles, with zero as its own class. Many tract-months have no trips at
+    all, while a few downtown tracts pass several thousand trips per 1,000 residents, so an
+    equal-interval scale would put almost every tract in the lowest color. Tract-months with
+    zero trips get their own gray class, and the rest are split into five classes with the
+    same number of tract-months in each. The classes are set over all 12 months together,
+    so a color means the same thing in every month.
+
+    How the slider shows one month: lonboard's filter (DataFilterExtension, Lab 11) only
+    accepts a range, so the slider is really a range that always starts at January (see
+    one_value_slider_css). Each tract is drawn 12 times, January first, and the layer is
+    opaque, so the month picked is drawn on top and is the only one you see. With the slider
+    on 7, the filter keeps January to July, and July covers the other six.
+    """
+    tracts = load.area_tracts("network").to_crs(4326)    # lonboard wants longitude and latitude
+    by_month = load.tract_trips_by_month(tracts)
+    by_month["month_num"] = by_month["month"].str[-2:].astype(int)    # "2024-07" becomes 7
+
+    tract_months = tracts[["GEOID", "NAMELSAD", "municipality", "population", "median_hh_income",
+                           "geometry"]].merge(by_month, on="GEOID")
+    tract_months = tract_months.sort_values("month_num", kind="stable")    # January first, December last
+    tract_months["trips_per_1k"] = (tract_months["trips"] / tract_months["population"] * 1000).round(1)
+
+    # class 0: no trips; classes 1 to 5: quantiles of the tract-months that had trips
+    has_trips = tract_months["trips_per_1k"] > 0
+    groups, edges = quantile_groups(tract_months.loc[has_trips, "trips_per_1k"], k=5)
+    tract_months["trip_class"] = 0
+    tract_months.loc[has_trips, "trip_class"] = groups
+
+    class_names = ["0 (no trips)", f"above 0 to {edges[1]:,.0f}"]
+    for i in range(1, 5):
+        class_names.append(f"{edges[i]:,.0f} to {edges[i + 1]:,.0f}")
+    class_colors = [NO_DATA_RGB] + TRIP_RGB
+
+    layer = PolygonLayer.from_geopandas(
+        tract_months,
+        get_fill_color=np.array([class_colors[c] for c in tract_months["trip_class"]], dtype="uint8"),
+        get_line_color=[255, 255, 255],
+        line_width_min_pixels=0.3,
+        opacity=1,                                           # opaque, so only the top month shows
+        pickable=True,
+        extensions=[DataFilterExtension(filter_size=1)],     # turn on filtering (Lab 11)
+        get_filter_value=tract_months["month_num"],          # filter rows by their month
+        filter_range=[1, 7],                                 # January to July: July is drawn on top
+    )
+    month_map = Map(layer, view_state=MAP_VIEW, show_tooltip=True)
+    month_map.height = "600px"
+
+    # the left end stays at January; only the right end moves, and it is the month shown
+    slider = IntRangeSlider(value=(1, 7), min=1, max=12, description="Month", readout_format="02d")
+    slider.add_class("one-value-slider")
+    link = jsdlink((slider, "value"), (layer, "filter_range"))    # the slider sets the filter
+
+    title = HTML(
+        one_value_slider_css(digits=2)
+        + "<b>Bluebikes trips started per 1,000 residents, by census tract and month, station network, "
+        + str(STUDY_YEAR) + "</b><br>"
+        "Drag the slider to pick a month (01 = January, 12 = December). "
+        "Hover over a tract for its income and trips.<br><br>"
+        + legend_html("Trips started per 1,000 residents (quantile classes, 0 shown separately)",
+                      class_names, class_colors)
+        + "<br><small>" + DATA_SOURCES + "</small>"
+    )
+    print(len(tracts), "tracts x 12 months =", len(tract_months), "rows; classes:", class_names)
+    return save_map_page([title, slider, month_map], [link], "fig10_trips_by_month_map.html",
+                         "Bluebikes trips per 1,000 residents by month")
+
+
+# ---------------------------------------------------------------------------
+# Figure 11: trips per station on top of neighborhood income
+# ---------------------------------------------------------------------------
 
 def fig11_station_income_map():
     """Figure 11: every station, sized by 2024 trips, on tracts colored by income fifth.
@@ -173,8 +222,7 @@ def fig11_station_income_map():
         pickable=True,
     )
 
-    view = {"longitude": MAP_CENTER["lon"], "latitude": MAP_CENTER["lat"], "zoom": MAP_ZOOM}
-    station_map = Map([income_layer, station_layer], view_state=view, show_tooltip=True)
+    station_map = Map([income_layer, station_layer], view_state=MAP_VIEW, show_tooltip=True)
     station_map.height = "650px"
 
     # Map.to_html saves only the map, so we add the title and legends at the top of the page ourselves

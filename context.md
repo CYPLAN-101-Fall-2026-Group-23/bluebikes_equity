@@ -122,9 +122,9 @@ Newest first.
 ### 2026-12-07
 * **George, with Claude (AI) assistance:** course-methods pass (branch `consistency-refactor`). Code checked against the CP101 labs and lectures; techniques not taught in class swapped for ones that were. No result changed (all processed tables and printed numbers identical).
   * Quantile groups now come from `mapclassify.Quantiles` (Assignment 4) in one function, `analysis/classify.py`, instead of `pd.qcut`. Checked identical groups and cut points on every column.
-  * Figure 10 rebuilt with Plotly Express `animation_frame` (Week 9 lecture): play button and month slider. Figure 11 saved with lonboard `Map.to_html` (Lab 11), with hover details; the income slider was dropped. The ipywidgets slider links, custom CSS and `embed_minimal_html` are gone.
+  * Figure 10 kept as a lonboard map with a month slider (Lab 11's `DataFilterExtension`). We tried Plotly Express `animation_frame` (Week 9 lecture), but Plotly 7.2's map pages draw blank: its bundled MapLibre cannot load its web worker. Figure 11 saved with lonboard `Map.to_html` (Lab 11), with hover details; the income slider was dropped.
   * Smaller swaps: `melt` to `stack`, `np.floor` to `pd.cut` for distance bands (identical on all 4.7 million trips), `hex_to_rgb` to RGB lists in `config.py`, own colors in Figure 1 instead of matplotlib's `Set3`, fewer matplotlib extras, no `__file__` in `config.py`.
-  * `plotly` and `mapclassify` added to `requirements.txt`.
+  * `mapclassify` added to `requirements.txt`.
 
 ### 2026-12-06
 * **George, with Claude (AI) assistance:** consistency refactor (branch `consistency-refactor`).
