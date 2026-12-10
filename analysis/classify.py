@@ -1,6 +1,6 @@
 """Quantile classes, used for every income group and use group in the project.
 
-We use mapclassify's Quantiles scheme, as in Assignment 4: each class holds (about) the
+We use mapclassify's Quantiles scheme: each class holds (about) the
 same number of areas. Every map, chart and table that splits areas into fifths or thirds
 calls this one function, so they all use the same cut points.
 """
