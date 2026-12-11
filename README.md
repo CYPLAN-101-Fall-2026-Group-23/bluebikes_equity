@@ -105,8 +105,7 @@ Works **one month at a time**, so the computer never holds all 4.7 million trips
 | 1. No start station | 1,435 | The trip cannot be placed on the map. |
 | 2. Shorter than 1 minute | 17,473 | January to May include these trips and June to December do not, because Bluebikes changed how it exports data in June 2024. Removing them from every month keeps the months comparable. This also removes trips that seem to end before they start. |
 | 3. Longer than 24 hours | 3,702 | Almost always a lost or unreturned bike, not a ride. |
-| 4. Started outside 2024 | 0 | A file can include trips from just before midnight at the end of the previous month. None fell outside 2024, but the rule stays in case the study period changes. |
-| 5. Already in the previous month's file | 123 | Rides that crossed midnight on May 31 appear in **both** the May and the June file. They are the same trips, so the first copy is kept, as in Lab 6. |
+| 4. Already in the previous month's file | 123 | Rides that crossed midnight on May 31 appear in **both** the May and the June file. They are the same trips, so the first copy is kept, as in Lab 6. |
 
 In total, 22,733 of 4,751,790 trips (0.48%) are removed. Trips with a start station but no end station (about 0.1%) are **kept**, because trips are counted by where they start.
 
@@ -178,9 +177,6 @@ Each figure is made by one function and saved as `visualizations/figNN_name`. Th
 | 9 | Scale check: tracts vs. block groups (MAUP) | `charts.fig09_scale_check` |
 | 10 | Who lives where use is lowest | `charts.fig10_who_lives_where_use_is_lowest` |
 | 11 | Trips and stations by share of Black or Hispanic residents and by car ownership | `charts.fig11_use_by_race_and_car_free` |
-| A1 | Appendix: trips by hour, weekdays vs. weekends and members vs. casual riders | `charts.figA1_trips_by_hour` |
-| A2 | Appendix: one-way trips by straight-line distance | `charts.figA2_trip_distance` |
-| A3 | Appendix: station use vs. tract income | `charts.figA3_station_use_vs_income` |
 
 **Classification.** Every income and use group comes from one function, `analysis/classify.py`, which uses mapclassify's `Quantiles` scheme (as in Assignment 4). Income maps use quintiles (five groups with the same number of tracts). The trips-per-resident maps use quantiles, with zero (or no station) as its own gray class. Station circles use five fixed classes with round-number breaks (under 1,000; 1,000 to 5,000; 5,000 to 10,000; 10,000 to 20,000; over 20,000 trips).
 
@@ -205,11 +201,3 @@ Each figure is made by one function and saved as `visualizations/figNN_name`. Th
 * **The boundary changes the answer (MAUP).** Whether richer neighborhoods ride more depends on the study area (Figure 8). Changing the size of the units, from tracts to block groups, changes the result much less (Figure 9).
 * **Daylight saving time.** The timestamps have no time zone. Trips that cross the November 3 clock change can seem to end before they start (37 trips, removed by rule 2), and trips that cross the March 10 change look one hour longer than they were.
 * **Different years of data.** The census estimates cover 2020–2024, the boundaries are from 2023, and the trips are from 2024. All three use the 2020 census tracts, so the tracts line up.
-
----
-
-## Extending to other years
-
-Change `STUDY_YEAR` in `analysis/config.py`, set `REBUILD_TRIPS = True` in `main.ipynb`, and run it again.
-
-**Before 2024, check the file format first.** Bluebikes changed its file format in April 2023. Files up to March 2023 use different column names (`tripduration`, `starttime`, `usertype`, `bikeid`, `postal code`), and their station IDs are numbers such as `386` instead of codes such as `A32011`. The notebooks do not handle the older format yet.

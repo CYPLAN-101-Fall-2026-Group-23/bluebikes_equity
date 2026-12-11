@@ -12,13 +12,13 @@ CP 101 final project · Group 23 · George Huang, Oliver Kirk, Handson Li, Shaan
 
 ## Introduction
 
-Bikeshare is supposed to be a cheap, flexible way to get around. It only helps the people who have a station near them, though. If stations and rides pile up in wealthier neighborhoods, the system mostly serves people who already have the most transportation options. Lower-income residents and residents of color would get less out of it.
+Bikeshare is a common mode of transportation for some of the United States' more densely populated cities, and it is used as a cheap, flexible way to get around. However, the convenience only applies to those with stations near their place of residence and work. If stations and rides congregate in wealthier neighborhoods, the system mostly serves those who do not need this cheaper mode of transportation. Lower-income residents and residents of color would get less out of it.
 
-We look at Bluebikes, the bikeshare system in Boston and nearby cities, using every trip from 2024. We ask two questions. First, do lower-income neighborhoods have less walking access to a station? Second, who lives in the neighborhoods that use Bluebikes the least? This should be useful to city transportation planners and to anyone deciding where new stations go.
+We focused on Bluebikes, the bikeshare system in Boston and nearby cities, using every trip from 2024. We ask two questions. First, do lower-income neighborhoods have less walking access to a station? Second, who lives in the neighborhoods that use Bluebikes the least? This can become useful to city transportation planners and to anyone deciding where new stations go.
 
-We define the key terms up front. A **neighborhood** is a census tract. A **lower-income neighborhood** is a tract in the lowest fifth (quintile) of median household income within the study area. In our main study area that means $21,250 to $72,411. **Walking access** is the share of a group's residents who live within a quarter mile (1,320 feet) of a station, which is about a 5-minute walk. We sharpened the question to focus on walking access after feedback on our presentation, because "access" was too vague and a station only helps people who can walk to it.
+We define the key terms up front. A **neighborhood** is a census tract. A **lower-income neighborhood** is a tract in the lowest fifth (quintile) of median household income within the study area. In our main study area that means $21,250 to $72,411. **Walking access** is the share of a group's residents who live within a quarter mile of a station, which is about a 5-minute walk. We sharpened the question to focus on walking access, since "access" was too vague and a station only helps people who can walk to it. Additionally, we consider **use**, which measures the trips per resident, definded by the number of trips in a tract divided by the number of residents per tract. *This does not use any information regarding which tract each rider is from, just the tract the trip started in.*
 
-Our short answer: no. Lower-income neighborhoods have the best walking access, not the worst. In the area Bluebikes serves, 85.6% of residents in the lowest-income fifth live within a quarter mile of a station, compared with 68.4% in the highest-income fifth. That holds at an eighth of a mile and at half a mile too. The bigger gaps are elsewhere. First, 70.7% of residents in Suffolk, Middlesex and Norfolk Counties live in a tract with no station at all. Second, the tracts where most residents are Black or Hispanic have the fewest stations per person and the lowest use, at about the same incomes as busier areas. Third, use rises steeply with the share of households that don't own a car. We also show that the answer to income questions changes depending on where you draw the study area. That is the modifiable areal unit problem (MAUP), and we come back to it in Figures 8 and 9.
+Our short answer: no. The data show that lower-income neighborhoods have the best walking access, not the worst. In the areas Bluebikes serve, a higher percentage of residents in the lowest-income fifth live within a quarter mile of a station, compared to the highest-income fifth. That holds at slightly shorter and longer distances from stations as well. The bigger gaps lie elsewhere. First, 70.7% of residents in Suffolk, Middlesex and Norfolk Counties live in a tract with no station at all. Second, the tracts where most residents are Black or Hispanic have the fewest stations per person and the lowest use, even at roughly the same incomes as busier areas. Third, use rises steeply with the share of households that don't own a car. We also acknowledge the bias that comes from different using granularities or drawn boundaries—otherwise known as the modifiable areal unit problem (MAUP)—since different boundaries produce different results. 
 
 ## Data sources and cleaning
 
@@ -26,7 +26,7 @@ We use three data sources:
 
 * **Bluebikes trip data, 2024.** Twelve monthly files from [Bluebikes System Data](https://bluebikes.com/system-data), with 4,751,790 trips. Each trip has a start and end station, start and end times, and whether the rider is a member or a casual rider. There is nothing about the rider's age, income, race or home.
 * **American Community Survey (ACS) 2020–2024 5-year estimates,** from Census Reporter. For every census tract in the three counties we use median household income (B19013), population (B01003), race and ethnicity (B03002) and households with no vehicle (B08201). For the scale check we also use income and population for every block group.
-* **Census cartographic boundary files, 2023,** for tract and place (city or town) boundaries in Massachusetts.
+* **Census cartographic boundary files, 2023,** for tract and location (city or town) boundaries in Massachusetts.
 
 We cleaned the trips with five rules, applied one at a time. Each rule's count is saved in `data/processed/cleaning_log.csv`.
 
@@ -35,26 +35,26 @@ We cleaned the trips with five rules, applied one at a time. Each rule's count i
 | No start station | 1,435 | We count trips by where they start, so these can't be placed on the map. |
 | Shorter than 1 minute | 17,473 | Bluebikes left these out of its exports starting in June 2024. Removing them from every month keeps January to May comparable with June to December. |
 | Longer than 24 hours | 3,702 | These are almost always lost or unreturned bikes, not rides. |
-| Started outside 2024 | 0 | Kept as a check in case the study period changes. |
 | Duplicate across months | 123 | Rides that crossed midnight on May 31 show up in both the May and June files. |
 
-In total we removed 22,733 trips, or 0.48%, leaving 4,729,057. We kept the roughly 0.1% of trips that have a start station but no end station, because every count in this project is based on where a trip starts. We considered dropping only trips under 1 minute that started and ended at the same station, which is the usual "false start" rule. We didn't, because the bigger problem was that Bluebikes changed its export in June, and only a rule applied to every month fixes that.
+In total we removed 22,733 trips, or 0.48%, leaving 4,729,057. We kept the roughly 0.1% of trips that have a start station but no end station, because every count in this project is based on where a trip starts. We considered dropping only trips under 1 minute that started and ended at the same station, which is the usual "false start" rule. However, we did not, because the larger problem arose from the fact that Bluebikes changed its export in June, and to stay consistent throughout the year, we applied the same rule to every month.
 
 ### Missing data
 
 Missing data is small in count but not random, so we describe each case with David Hand's *Dark Data* types.
 
-* **Tracts with no income estimate (DD-Type 1: Data We Know Are Missing).** The Census left median income blank for 23 of 746 tracts in the three counties, and for 2 of the 299 tracts in our main study area. Those 2 tracts hold 7,228 people, 0.7% of the study area. They also have very heavy Bluebikes use: 93,086 trips, 2.0% of all trips in the area. The Census usually leaves income blank when too few households were surveyed, which often happens in tracts full of college students. If these tracts are low-income, leaving them out makes the lowest-income fifth look like it rides a little less than it really does. We kept these tracts on every map, colored gray as "no estimate," and only left them out of the income comparisons. We chose this over estimating their income from neighboring tracts, because that would invent numbers in exactly the places the Census said it could not measure.
-* **Top-coded incomes (DD-Type 9: Summaries of Data).** The ACS reports any median above $250,000 as $250,001. Six tracts in our main study area hit that cap, and 154 block groups do. This only affects the highest income fifth, and only by squashing its top end, so it doesn't change which group a tract falls into.
-* **Who the riders are (DD-Type 5: Missing What Matters).** The trip data never says who rode. A trip that starts in a tract could be by someone who lives there, works there or is visiting. This is the biggest gap in the data, and it is why we describe neighborhoods, not riders.
-* **Sampling error in census estimates (DD-Type 10: Measurement Error and Uncertainty).** ACS numbers are survey estimates. For block groups, the median margin of error on income is 37% of the estimate, which is why tracts are our main unit.
-* **Short trips that vanish in June (DD-Type 7: Changes with Time).** This is the export change behind cleaning rule 2.
+* **Tracts with no income estimate (DD-Type 1: Data We Know Are Missing).** The Census left median income blank for 23 of 746 tracts in the three counties, and for 2 of the 299 tracts in our main study area. Those 2 tracts hold 7,228 people, or 0.7% of the study area. They also have very heavy Bluebikes use: 93,086 trips, 2.0% of all trips in the area. The Census usually leaves income blank when too few households were surveyed, which often happens in tracts full of college students. If these tracts are low-income, leaving them out makes the lowest-income fifth look like it rides a little less than it really does. We kept these tracts on every map, colored gray as "no estimate," and only left them out of the income comparisons. We chose this over estimating their income from neighboring tracts, because that would invent numbers in exactly the places the Census said it could not measure, therefore skewing the results and conclusions.
+* **Who the riders are (DD-Type 5: Missing What Matters).** The trip data never says who rode. A trip that starts in a tract could be by someone who lives there, works there or is visiting. This is the biggest gap in the data, and it is why we describe neighborhoods, not individual riders.
+* **Short trips that vanish starting in June (DD-Type 7: Changes with Time).** This is the export change behind cleaning rule 2.
+* **Top-coded incomes (DD-Type 9: Summaries of Data).** The ACS reports any median above $250,000 as $250,001. Six tracts in our main study area hit that cap, and 154 block groups do. This only affects the highest income fifth, and only by squashing its top end, so it doesn't change which group a tract falls into. Therefore, this dark data type does not affect the results from our project.
+* **Sampling error in census estimates (DD-Type 10: Measurement Error and Uncertainty).** ACS numbers are survey estimates. For block groups, the median margin of error on income is 37% of the estimate, which is why we primarily use tracts to make our estimates.
+
 
 ## Methods
 
-**Spatial unit.** Our main unit is the census tract (about 3,600 people each in our study area). It is the smallest unit where ACS income estimates are reasonably reliable. We considered block groups (about 1,200 people each), but their income estimates have a median margin of error of 37%, so we use them only for population in the walking-access measure and as a check (Figure 9). We considered cities and towns, but there are only 12 in the network, which is far too coarse to see differences inside Boston.
+**Spatial unit.** Our main unit is the census tract (about 3,600 people each in our study area). It is the smallest unit where ACS income estimates are reasonably reliable. We considered block groups (about 1,200 people each), but their income estimates have a median margin of error of 37%, so we use them only for population in the walking-access measure and as a check (Figure 9). We also considered cities and towns, but there are only 12 in the network, which is far too coarse to see differences inside Boston.
 
-**Coordinate system.** Every spatial step uses EPSG:2249, NAD83 / Massachusetts Mainland, in US survey feet. It is the Massachusetts version of the EPSG:2227 we used for Berkeley in class. It measures in feet, so distances and areas are real lengths.
+**Coordinate system.** Every spatial step uses EPSG:2249, NAD83 / Massachusetts Mainland, in US survey feet. It measures in feet, so distances and areas are real lengths.
 
 **Spatial joins.**
 
@@ -68,11 +68,11 @@ Missing data is small in count but not random, so we describe each case with Dav
 * **City of Boston:** 190 residential tracts.
 * **Three counties:** all 724 residential tracts in Suffolk, Middlesex and Norfolk Counties.
 
-A tract counts as residential if at least 500 people live there. The rest are parks, the airport and islands, where a per-resident rate doesn't mean anything.
+*A tract counts as residential if at least 500 people live there. The rest are parks, the airport and islands, where a per-resident rate doesn't mean anything.*
 
-**Measures.** Use is trips started per 1,000 residents. When we compare income groups, we divide the group's total trips by its total residents. We don't average the tract rates, because they are extremely skewed: a few downtown tracts pass 8,000 trips per 1,000 residents, mostly from commuters. An average would let those few tracts drive the result.
+**Measures.** Use is trips started per 1,000 residents. When we compare income groups, we divide the group's total trips by its total residents. We do not average the tract rates, because they are extremely skewed: a few downtown tracts pass 8,000 trips per 1,000 residents, mostly from commuters. An average would let those few tracts drive the result.
 
-**Classification.** Every income and use group uses quantiles, made with `mapclassify` in `analysis/classify.py`. Quantiles put the same number of tracts in each group, so "the lowest-income fifth" means exactly that, and each map color covers a fifth of neighborhoods. We considered equal intervals, but income and use are both skewed, so most tracts would land in the bottom class. We considered Jenks natural breaks, but the breaks would change from map to map and study area to study area, which makes comparing them harder.
+**Classification.** Every income and use group uses quantiles, made with `mapclassify` in `analysis/classify.py`. Quantiles put the same number of tracts in each group, so "the lowest-income fifth" means exactly that, and each map color covers a fifth of neighborhoods. We considered equal intervals, but income and use are both skewed, so most tracts would land in the bottom class. We considered Jenks natural breaks, but the breaks would change from each map and study area, which makes comparing them harder.
 
 **Walking access.** We measure access two ways. The simple way is whether a tract has a station (Figure 2). The main way (Figures 3 to 5) has four steps:
 
@@ -81,7 +81,7 @@ A tract counts as residential if at least 500 people live there. The rest are pa
 3. Multiply that share by the block group's population. A block group with 1,000 residents that is 40% inside the shape counts as 400 people within walking distance.
 4. Add up the people within walking distance in each income fifth of tracts and divide by everyone in that fifth.
 
-We use block groups for population because they are about a third the size of tracts, so the estimate of who is inside the buffer is sharper. We still group by tract income, because block group incomes are too noisy. A quarter mile is a common planning rule of thumb for walking to transit, but it is still a choice. So Figure 5 repeats the measure at an eighth of a mile (660 feet) and half a mile (2,640 feet). A better version would measure walking distance along streets, for example with `osmnx`, and use where homes actually are. That is future work.
+We use block groups for population because they are about a third the size of tracts, so the estimate of who is inside the buffer is sharper. We still group by tract income, because block group incomes provide a significant amount of noise. A quarter mile is a common planning rule of thumb for walking to transit, but it is still a choice. So Figure 5 repeats the measure at an eighth of a mile (660 feet) and half a mile (2,640 feet).
 
 ## Where are the stations?
 
@@ -207,7 +207,7 @@ Everything runs from one notebook, `main.ipynb`, in about 15 seconds with no edi
 
 ## AI disclosure
 
-We used Claude (Anthropic), an AI assistant, during this project. It helped us draft code for the walking-access map and checks (Figures 3 to 5), the interactive maps (Figures 6 and 7), the scale check (Figure 9), the race and car-ownership analysis (Figure 11) and some helper functions in `analysis/`, troubleshoot git and GitHub Pages, and draft parts of this write-up, which we then edited and checked against our results. Every team member reviewed the code and can explain each step. **[Edit this paragraph so it matches exactly how your group used AI.]**
+We used generative AI to help us draft code for the walking-access map and checks (Figures 3 to 5), the interactive maps (Figures 6 and 7), the scale check (Figure 9), the race and car-ownership analysis (Figure 11) and some helper functions in `analysis/`. All the code it produced was covered in the course and we used it after creating a draft of the code ourselves first. Every team member has since reviewed the code and can explain each step. It was also used to troubleshoot git and structure GitHub Pages, and we used it to check if the results and conclusions we came up align with the data we provided, using its suggestions to bring us to our final results.
 
 ## References
 
@@ -217,25 +217,3 @@ We used Claude (Anthropic), an AI assistant, during this project. It helped us d
 * Hand, D. J. (2020). *Dark Data: Why What You Don't Know Matters.* Princeton University Press.
 * Openshaw, S. (1984). *The Modifiable Areal Unit Problem.* Concepts and Techniques in Modern Geography 38. Geo Books.
 * Robinson, W. S. (1950). Ecological correlations and the behavior of individuals. *American Sociological Review,* 15(3), 351–357.
-
-## Appendix: supporting figures
-
-These figures give context for the main results. They are not needed to answer the research question, so we keep them here.
-
-<img src="visualizations/figA1_trips_by_hour.png" alt="Two back-to-back bar charts of trips by hour: weekdays peak at 8:00 and 17:00 while weekends peak in the afternoon, and members follow the commuting peaks more than casual riders" width="900">
-
-**Figure A1.** Trips started in each hour of the day, station network, 2024. Left: average trips per day, weekdays vs. weekends. Right: all trips, members vs. casual riders. Source: Bluebikes. Back-to-back bars let you compare two groups hour by hour on the same clock. The left panel shows averages per day, not totals, because 2024 had 262 weekdays and only 104 weekend days. Totals would make weekdays look about 2.5 times busier just because there are more of them.
-
-Across all 4,713,961 trips, the busiest hour starts at 17:00, and there is a second peak in the morning. The left panel shows that this commuting shape comes from weekdays. Weekends rise slowly to an afternoon peak. That suggests Bluebikes works as transportation and not just recreation. In the right panel, members take 71% of all trips, and their trips follow the commuting peaks. Casual riders take 29%, and a bit more of their riding happens in the afternoon: 55% of casual trips start between 12:00 and 19:00, compared with 50% of member trips. Follow-up question: are members concentrated in some neighborhoods? The trip data can't tell us, since it doesn't record where riders live.
-
-<img src="visualizations/figA2_trip_distance.png" alt="Bar chart of one-way trips by straight-line distance, mostly under 1.5 miles" width="700">
-
-**Figure A2.** One-way trips by straight-line distance from start to end station, half-mile bands, station network, 2024. Source: Bluebikes. Straight-line distance understates the real route, which follows streets.
-
-68% of the 4,557,834 one-way trips are under 1.5 miles. Bluebikes is mostly used for short trips. That means a station only really helps people who live or work close to it, which is why station placement matters for equity.
-
-<img src="visualizations/figA3_station_use_vs_income.png" alt="Scatter plot of each station's 2024 trips against its tract's median household income, with no clear trend" width="700">
-
-**Figure A3.** Each station's 2024 trips against the median household income of its tract, 491 stations in the station network. Four stations are left out because their tract has no income estimate. Sources: Bluebikes, ACS 2020–2024. Points are partly see-through so overlaps show.
-
-There is no clear upward or downward trend. Busy stations show up at low, middle and high incomes. Income alone doesn't seem to explain which stations get used. This is a correlation, not a cause, and it says nothing about the income of the riders themselves.
