@@ -7,7 +7,7 @@ same study area and the same rules (for example, residential tracts only).
 import geopandas as gpd
 import pandas as pd
 
-from analysis.config import PROCESSED, LOCAL_CRS
+from analysis.config import PROCESSED, RAW_ACS, LOCAL_CRS
 
 # station and tract codes are text: "A32011", or "25025000101" with its leading digits kept
 ID_TYPES = {"station_id": str, "GEOID": str, "bg_GEOID": str}
@@ -102,3 +102,18 @@ def network_block_groups():
     """Return the block groups inside the residential network tracts (for the scale check)."""
     table = pd.read_csv(PROCESSED / "block_groups.csv", dtype=ID_TYPES)
     return table[table["in_network"]].reset_index(drop=True)
+
+
+def block_group_shapes():
+    """Return every block group in the three counties with its shape (EPSG:2249) and population.
+
+    Reads the two Census Reporter downloads in data/raw/acs/ (population B01003 has the
+    shapes). GEOID is the 12-digit block group code, and tract_GEOID is the 11-digit code
+    of the tract it sits in (block groups nest inside tracts).
+    """
+    shapes = gpd.read_file(RAW_ACS / "acs5_blockgroups_B01003_population.geojson")
+    shapes = shapes[shapes["geoid"].str.startswith("15000US")]    # drop the county rows
+    shapes["GEOID"] = shapes["geoid"].str[7:]                     # "15000US250250001011" -> "250250001011"
+    shapes["tract_GEOID"] = shapes["GEOID"].str[:11]
+    shapes = shapes.rename(columns={"B01003001": "population"})
+    return shapes[["GEOID", "tract_GEOID", "population", "geometry"]].to_crs(LOCAL_CRS)

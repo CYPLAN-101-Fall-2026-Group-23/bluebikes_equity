@@ -1,8 +1,8 @@
-"""The interactive maps (Figures 10 and 11 on the website), made with lonboard (Labs 9 and 11).
+"""The interactive maps (Figures 6 and 7 on the website), made with lonboard (Labs 9 and 11).
 
-Figure 10 has a month slider that drives lonboard's DataFilterExtension (Lab 11).
-Figure 11 shows details when you hover. Each is saved as a standalone HTML page in
-visualizations/, which the website shows in an iframe.
+Figure 6 has a month slider and Figure 7 has an income-group slider. Both sliders drive
+lonboard's DataFilterExtension (Lab 11), and both maps show details when you hover. Each is
+saved as a standalone HTML page in visualizations/, which the website shows in an iframe.
 """
 
 import geopandas as gpd
@@ -16,7 +16,7 @@ from lonboard.layer_extension import DataFilterExtension
 from analysis import load
 from analysis.classify import quantile_groups
 from analysis.config import (
-    VIS, DATA_SOURCES, NO_DATA_RGB, INCOME_RGB, TRIP_RGB, STATION_TRIP_BREAKS, STATION_TRIP_NAMES, STUDY_YEAR,
+    VIS, DATA_SOURCES, NO_DATA_RGB, INCOME_RGB, TRIP_RGB, RATE_RGB, STATION_TRIP_BREAKS, STATION_TRIP_NAMES, STUDY_YEAR,
 )
 
 MAP_VIEW = {"longitude": -71.09, "latitude": 42.35, "zoom": 10.8}    # where the maps open
@@ -91,11 +91,11 @@ def save_map_page(items, links, filename, title):
 
 
 # ---------------------------------------------------------------------------
-# Figure 10: trips per 1,000 residents, by tract and month (month slider)
+# Figure 6: trips per 1,000 residents, by tract and month (month slider)
 # ---------------------------------------------------------------------------
 
-def fig10_trips_by_month_map():
-    """Figure 10: trips started per 1,000 residents in each network tract, with a month slider.
+def fig06_trips_by_month_map():
+    """Figure 6: trips started per 1,000 residents in each network tract, with a month slider.
 
     Classification: quantiles, with zero as its own class. Many tract-months have no trips at
     all, while a few downtown tracts pass several thousand trips per 1,000 residents, so an
@@ -128,7 +128,7 @@ def fig10_trips_by_month_map():
     class_names = ["0 (no trips)", f"above 0 to {edges[1]:,.0f}"]
     for i in range(1, 5):
         class_names.append(f"{edges[i]:,.0f} to {edges[i + 1]:,.0f}")
-    class_colors = [NO_DATA_RGB] + TRIP_RGB
+    class_colors = [NO_DATA_RGB] + RATE_RGB    # blue, like the other tract maps
 
     layer = PolygonLayer.from_geopandas(
         tract_months,
@@ -160,20 +160,25 @@ def fig10_trips_by_month_map():
         + "<br><small>" + DATA_SOURCES + "</small>"
     )
     print(len(tracts), "tracts x 12 months =", len(tract_months), "rows; classes:", class_names)
-    return save_map_page([title, slider, month_map], [link], "fig10_trips_by_month_map.html",
+    return save_map_page([title, slider, month_map], [link], "fig06_trips_by_month_map.html",
                          "Bluebikes trips per 1,000 residents by month")
 
 
 # ---------------------------------------------------------------------------
-# Figure 11: trips per station on top of neighborhood income
+# Figure 7: trips per station on top of neighborhood income
 # ---------------------------------------------------------------------------
 
-def fig11_station_income_map():
-    """Figure 11: every station, sized by 2024 trips, on tracts colored by income fifth.
+def fig07_station_income_map():
+    """Figure 7: every station, sized by 2024 trips, on tracts colored by income fifth, with an income slider.
 
     Tract classification: quantiles (five groups with the same number of tracts), the same
-    classes as Figure 8. Station circles: the five fixed trip classes in analysis/config.py.
+    classes as Figure 3. Station circles: the five fixed trip classes in analysis/config.py.
     Hover over a tract or a station for its details.
+
+    The slider has two handles and picks a range of income groups, for example 1 to 2 for the
+    two lowest fifths. It filters the tracts and the stations together: each station gets the
+    income group of the tract it sits in. Group 0 is tracts with no income estimate, plus
+    stations in tracts with no residents (parks, the airport), so nothing is left out of the map.
     """
     tracts = load.area_tracts("network").to_crs(4326)    # lonboard wants longitude and latitude
     groups, edges = quantile_groups(tracts["median_hh_income"], k=5)
@@ -197,6 +202,9 @@ def fig11_station_income_map():
         line_width_min_pixels=0.3,
         opacity=0.6,
         pickable=True,
+        extensions=[DataFilterExtension(filter_size=1)],    # turn on filtering (Lab 11)
+        get_filter_value=tracts["income_group"],            # filter tracts by their income group
+        filter_range=[0, 5],                                # start with every group showing
     )
 
     # station details for the hover box, and a trip class (0 to 4) for each circle's size and color
@@ -204,10 +212,13 @@ def fig11_station_income_map():
     stations["casual_trips"] = stations["trips_started"] - stations["member_trips"]
     stations["pct_member"] = (stations["member_trips"] / stations["trips_started"] * 100).round(1)
     stations["trip_class"] = pd.cut(stations["trips_started"], bins=STATION_TRIP_BREAKS, labels=False)
+    # each station gets its tract's income group; stations in tracts with no residents get 0
+    group_of_tract = dict(zip(tracts["GEOID"], tracts["income_group"]))
+    stations["income_group"] = stations["GEOID"].map(group_of_tract).fillna(0).astype(int)
     stations = stations.sort_values("trips_started", ascending=False)    # busiest first, so small circles stay on top
 
     station_points = gpd.GeoDataFrame(
-        stations[["station_name", "trips_started", "member_trips", "casual_trips", "pct_member"]],
+        stations[["station_name", "trips_started", "member_trips", "casual_trips", "pct_member", "income_group"]],
         geometry=gpd.points_from_xy(stations["lon"], stations["lat"]),
         crs=4326,
     )
@@ -220,28 +231,31 @@ def fig11_station_income_map():
         get_line_color=[255, 255, 255],
         line_width_min_pixels=0.5,
         pickable=True,
+        extensions=[DataFilterExtension(filter_size=1)],
+        get_filter_value=stations["income_group"],          # filter stations by their tract's income group
+        filter_range=[0, 5],
     )
 
     station_map = Map([income_layer, station_layer], view_state=MAP_VIEW, show_tooltip=True)
     station_map.height = "650px"
 
-    # Map.to_html saves only the map, so we add the title and legends at the top of the page ourselves
-    filename = VIS / "fig11_station_income_map.html"
-    station_map.to_html(filename, title="Where Bluebikes trips started, and neighborhood income")
-    header = (
-        '<div style="font-family:sans-serif;font-size:13px;margin:8px">'
+    # one two-handle slider moves the filter on both layers, so tracts and stations stay in step
+    slider = IntRangeSlider(value=(0, 5), min=0, max=5, description="Income group")
+    links = [jsdlink((slider, "value"), (income_layer, "filter_range")),
+             jsdlink((slider, "value"), (station_layer, "filter_range"))]
+
+    title = HTML(
         "<b>Where Bluebikes trips started, and neighborhood income, station network, " + str(STUDY_YEAR) + "</b><br>"
         "Each circle is a station. Bigger, darker circles had more trips start there. "
-        "Hover over a circle or a tract for details.<br><br>"
+        "Drag the two ends of the slider to show a range of income groups (1 = lowest fifth, "
+        "5 = highest fifth, 0 = no estimate or no residents). Hover over a circle or a tract for details.<br><br>"
         + legend_html("Trips started at the station in " + str(STUDY_YEAR), STATION_TRIP_NAMES, TRIP_RGB, round_dots=True)
         + "<br>" + legend_html("Median household income of the tract (quintiles)", ["0: no estimate"] + income_names,
                                [NO_DATA_RGB] + INCOME_RGB)
-        + "<br><small>" + DATA_SOURCES + "</small></div>"
+        + "<br><small>" + DATA_SOURCES + "</small>"
     )
-    page = filename.read_text()
-    page = page.replace("<body>", "<body>" + header, 1)
-    filename.write_text(page)
+    print(len(tracts), "tracts,", len(stations), "stations; stations by income group:",
+          stations["income_group"].value_counts().sort_index().to_dict())
+    return save_map_page([title, slider, station_map], links, "fig07_station_income_map.html",
+                         "Where Bluebikes trips started, and neighborhood income")
 
-    print(len(tracts), "tracts,", len(stations), "stations")
-    print("saved fig11_station_income_map.html")
-    return station_map

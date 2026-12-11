@@ -5,6 +5,7 @@ calculation can be repeated for each study area.
 """
 
 from analysis.classify import quantile_groups
+from analysis.config import WALK_DISTANCE_FT
 
 
 def no_station_share(tracts):
@@ -81,3 +82,63 @@ def profile_by_use_third(tracts):
     table.index = ["least used", "middle", "most used"]    # groups 1, 2, 3
     return table[["tracts", "people", "pct_black_or_hispanic", "pct_white_nh", "pct_hh_no_vehicle",
                   "median_income", "stations_per_tract", "trips_per_1k_residents"]]
+
+
+def walking_access_by_income_fifth(tracts, block_groups, stations, distance_ft=WALK_DISTANCE_FT):
+    """Return the percent of residents within walking distance of a station, in each income fifth of tracts.
+
+    tracts:       tracts of one study area (from analysis.load.area_tracts)
+    block_groups: block group shapes with population (from analysis.load.block_group_shapes)
+    stations:     station points in EPSG:2249 (from analysis.load.station_points)
+    distance_ft:  walking distance in feet; the default is a quarter mile (1,320 feet)
+
+    Steps:
+      1. Draw a buffer of distance_ft around every station and merge them into one shape.
+      2. For each block group, find the share of its area inside that shape.
+      3. Estimate the residents within walking distance as population x that share. This is
+         areal weighting: it assumes people are spread evenly across the block group.
+      4. Add up the people and the people within walking distance in each income fifth of tracts.
+
+    Returns one row per income fifth (1 = lowest) with: people, people within walking distance,
+    and the percent within walking distance.
+    """
+    walk_area = stations.buffer(distance_ft).union_all()
+
+    tracts = tracts.dropna(subset=["median_hh_income"]).copy()
+    tracts["income_group"], edges = quantile_groups(tracts["median_hh_income"], k=5)
+
+    block_groups = block_groups[block_groups["tract_GEOID"].isin(tracts["GEOID"])].copy()
+    block_groups["share_within"] = block_groups.geometry.intersection(walk_area).area / block_groups.geometry.area
+    block_groups["people_within"] = block_groups["population"] * block_groups["share_within"]
+    block_groups = block_groups.merge(tracts[["GEOID", "income_group"]], left_on="tract_GEOID", right_on="GEOID")
+
+    table = block_groups.groupby("income_group")[["population", "people_within"]].sum()
+    table.columns = ["people", "people_within"]
+    table["pct_within"] = (table["people_within"] / table["people"] * 100).round(1)
+    return table
+
+
+def use_by_fifth(tracts, column):
+    """Split tracts into fifths by any column and return trips and stations per resident in each.
+
+    For example, column="pct_black_or_hispanic" splits tracts from the lowest to the highest
+    share of Black or Hispanic residents. Like trips_by_income_fifth, rates add up the trips,
+    stations and people in each group before dividing.
+
+    Returns one row per fifth (1 = lowest values) with: tracts, people, lowest and highest
+    value of the column, trips per resident, and stations per 10,000 residents.
+    """
+    tracts = tracts.dropna(subset=[column]).copy()
+    tracts["group"], edges = quantile_groups(tracts[column], k=5)
+
+    table = tracts.groupby("group").agg(
+        tracts=("GEOID", "count"),
+        people=("population", "sum"),
+        stations=("stations", "sum"),
+        trips=("trips_started", "sum"),
+        lowest=(column, "min"),
+        highest=(column, "max"),
+    )
+    table["trips_per_resident"] = (table["trips"] / table["people"]).round(2)
+    table["stations_per_10k"] = (table["stations"] / table["people"] * 10000).round(2)
+    return table
