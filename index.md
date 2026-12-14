@@ -89,11 +89,9 @@ Figure 1 shows how far the network reaches.
 
 <img src="visualizations/fig01_stations_by_municipality.png" alt="Map of 509 Bluebikes stations as orange dots, with Boston, Cambridge and Somerville shaded and the 9 other cities and towns in gray" width="700">
 
-**Figure 1.** Bluebikes stations in the station network, 2024, with the three cities that have the most stations shaded and the other 9 cities and towns in gray. Sources: Bluebikes, U.S. Census Bureau. We use a map because the question is about where stations are, and we shade only three cities so the colors stay readable for color-blind viewers.
+**Figure 1.** Bluebikes stations in the station network, 2024, with the three cities that have the most stations shaded and the other 9 cities and towns in gray. Sources: Bluebikes, U.S. Census Bureau. We use a map to where in Boston the stations are located. 
 
-The network has 509 stations across 12 cities and towns, but 416 of them (82%) are in Boston (281), Cambridge (91) and Somerville (44). The other 9 cities and towns share 93. Stations get much thinner toward the edges, which matters for everything that follows. A tract on the edge can have one station that most of its residents can't easily walk to.
-
-Most rides are short. 68% of the 4,557,834 one-way trips are under 1.5 miles (Figure A2), and the busiest hour starts at 17:00, with a weekday commuting shape (Figure A1). So a station mainly helps people who live or work close to it. That is why our first question is about walking access.
+The network has 509 stations across 12 cities and towns, but 416 of them (82%) are in Boston (281), Cambridge (91) and Somerville (44). The other 9 cities and towns share 93. Stations get much less dense toward the edges, which is important in answering our research question. A tract on the edge can have one station that most of its residents can't easily walk to, which leads us to our question about walking access.
 
 ## Do lower-income neighborhoods have less walking access?
 
@@ -101,41 +99,41 @@ Most rides are short. 68% of the 4,557,834 one-way trips are under 1.5 miles (Fi
 
 **Figure 2.** Trips started per 1,000 residents in every residential tract of Suffolk, Middlesex and Norfolk Counties, 2024. Gray tracts have no station. Classes are quantiles. Sources: Bluebikes, U.S. Census Bureau ACS 2020–2024. We show all three counties to make the coverage gap visible.
 
-This is the largest gap we found. 70.7% of residents in the three counties live in a tract with no Bluebikes station. Inside the station network, that share is only 15.3%. So the first question isn't who rides more, it's who can reach a station at all. Most of the gray tracts are suburbs, not lower-income neighborhoods.
+This is the largest gap we found. 70.7% of residents in the three counties live in a tract with no Bluebikes station. Inside the station network, that share is only 15.3%. So the first question shifts from who rides more to who can reach a  station. Most of the gray tracts are suburbs, not lower-income neighborhoods.
 
 <img src="visualizations/fig03_walking_access_map.png" alt="Map of median household income by tract in five blue quintiles, with orange outlines around the area within a quarter mile of a station and orange station dots" width="700">
 
-**Figure 3.** Median household income by tract in quintiles, with the edge of the area within a quarter mile of a station outlined in orange, station network, 2024. Sources: Bluebikes, ACS 2020–2024. A map shows where the gaps are, which a bar chart can't. We outline the walking area instead of filling it so the income colors stay readable.
+**Figure 3.** Median household income by tract in quintiles, with the edge of the area within a quarter mile of a station outlined in orange, station network, 2024. Sources: Bluebikes, ACS 2020–2024. A map shows where the gaps are, which a bar chart cannot. We outline the walking area so we can still see the income levels within those walking areas.
 
-The lightest, lowest-income tracts, mostly in Boston, Chelsea and Everett, sit mostly inside the orange outlines. The biggest areas outside them are dark, high-income tracts at the edge of the network. Newton alone has 5.5 square miles of high-income tracts more than a quarter mile from a station, and Medford has 2.8.
+The lightest, lowest-income tracts, which are notable in Boston, sit mostly inside the orange outlines. The biggest areas outside them are dark, high-income tracts at the edge of the network. The lower-income tracts appear to have better access to Bluebikes stations than higher-income tracts
 
 <img src="visualizations/fig04_walking_access_by_income.png" alt="Grouped bar chart of the share of residents within a quarter mile of a station by income fifth for three study areas, highest in the lowest-income fifth" width="700">
 
 **Figure 4.** Share of residents within a quarter mile of a Bluebikes station, by income fifth of tracts, for each study area, 2024. Residents are estimated from block group populations, weighted by the share of each block group's area inside the quarter-mile buffers. Sources: Bluebikes, ACS 2020–2024 (B01003, B19013). Grouped bars let you compare the same income group across study areas.
 
-This is the main answer to our first question. In every study area, the lowest-income fifth has the best walking access:
+This answers to our first question. In every study area, the lowest-income fifth has the best walking access:
 
 * **Station network:** 85.6% of residents in the lowest-income fifth live within a quarter mile of a station, compared with 68.4% in the highest-income fifth. Overall it is 77.8%.
 * **City of Boston:** 83.6% in the lowest fifth, compared with 77.2% in the highest. The middle fifths are lowest here, at about 70%.
 * **Three counties:** 56.6% in the lowest fifth, compared with only 15.5% in the highest.
 
-One reason is density. Lower-income tracts in the network are about twice as dense, with 21,700 people per square mile in the lowest fifth and 10,500 in the highest. So each station has more people living within a short walk. That doesn't make the result wrong. It means stations are placed where people are packed in, and in this region those places are lower-income. The caveat is that we assume people are spread evenly inside each block group.
+One reason is density. Lower-income tracts in the network are about twice as dense, with 21,700 people per square mile in the lowest fifth and 10,500 in the highest. So each station has more people living within a short walk. This does not discredit the result, but rather shows that stations are placed where people are packed in, and in this region those places happen to be lower-income. However, this does come with the assumption that people are spread evenly inside each block group, which is something we cannot ignore.
 
 <img src="visualizations/fig05_walking_distance_check.png" alt="Grouped bar chart of the share of residents within an eighth, a quarter and a half mile of a station by income fifth, with the lowest-income fifth highest at every distance" width="700">
 
-**Figure 5.** Share of residents within an eighth, a quarter and a half mile of a station, by income fifth, station network, 2024. Same method and sources as Figure 4. Lighter to darker blue means a longer walk.
+**Figure 5.** Share of residents within an eighth, a quarter and a half mile of a station, by income fifth, station network, 2024. Same method and sources as Figure 4. A longer walk is denoted by a darker blue.
 
-The quarter mile is our choice, so we checked whether a different distance changes the answer. It doesn't. The lowest-income fifth leads at every distance: 41.3% compared with 29.5% at an eighth of a mile, 85.6% compared with 68.4% at a quarter mile, and 99.7% compared with 91.2% at half a mile. At half a mile almost everyone in the network is covered, so the gap shrinks to 8.5 points. Follow-up question: does walking distance along real streets, around rivers and highways, tell the same story?
+The quarter mile is our choice, so we checked whether different distances would change the answer. They do not. The lowest-income fifth leads at every distance: 41.3% compared with 29.5% at an eighth of a mile, 85.6% compared with 68.4% at a quarter mile, and 99.7% compared with 91.2% at half a mile. At half a mile almost everyone in the network is covered, so the gap shrinks to just 8.5 points. This only counts straight-line distance within these boundaries, but if we consider real roads and streets, as well as their obstructions, do the data tell the same story? This would be an area of interest to consider in the future, if a follow-up analysis is to be conducted.
 
 ## Do lower-income neighborhoods ride less?
 
-Access is not the same as use, so we also check where trips start. A scatter plot of each station's trips against its tract's income shows no clear trend (Figure A3 in the appendix).
+Access is not the same as use, so we also check where trips start.
 
 <iframe src="visualizations/fig06_trips_by_month_map.html" title="Interactive map of trips per 1,000 residents by tract, with a month slider" width="100%" height="900" frameborder="0"></iframe>
 
 **Figure 6 (interactive).** Trips started per 1,000 residents by tract and month, station network, 2024. Drag the slider to change the month and hover over a tract for details. Quantile classes, with zero trips shown separately in gray. Sources: Bluebikes, ACS 2020–2024. An interactive map lets you see both place and season, which would take 12 static maps.
 
-Use rises from about 161,000 trips in January to about 567,000 in September, then falls again. The same tracts stay busiest all year, though. Outer tracts drop to zero in winter more often. Follow-up question: is winter use lower for weather alone, or do some areas lose service in winter?
+Use rises from about 161,000 trips in January to about 567,000 in September, then falls again. However, the same tracts stay busiest all year. Outer tracts drop to zero in winter more often. With less rides in outer tracts during winter, a new question of whether or not this affects a certain demographic of Bluebikes users or not arises. If we compare this map to Figure 3, we that the areas with zero trips include tracts of many different income levels, suggesting that seasonal differences do not affect lower-income neighborhoods differently than other income groups.
 
 <iframe src="visualizations/fig07_station_income_map.html" title="Interactive map of Bluebikes stations sized by 2024 trips, over tract median household income" width="100%" height="900" frameborder="0"></iframe>
 
