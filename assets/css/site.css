@@ -94,6 +94,25 @@ body {
   color: var(--text-primary);
 }
 
+.figure-caption {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--text-secondary);
+  margin-top: 0.4rem;
+  margin-bottom: 1.15rem;
+  padding: 0.7rem 0.9rem;
+  background-color: rgba(35, 59, 85, 0.05);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 0 4px 4px 0;
+}
+
+.figure-caption strong {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 .section-card a {
   color: var(--accent-primary);
 }
@@ -160,6 +179,37 @@ body {
   background-color: rgba(217, 130, 54, 0.12);
   border-color: var(--accent-secondary);
   box-shadow: inset 3px 0 0 var(--accent-secondary);
+}
+
+.section-card h2[id],
+.section-card h1[id] {
+  scroll-margin-top: 1rem;
+}
+
+.toc ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  columns: 2;
+  column-gap: 2rem;
+}
+
+.toc li {
+  break-inside: avoid;
+  margin: 0.35rem 0;
+}
+
+.toc a {
+  text-decoration: none;
+}
+
+.toc a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 544px) {
+  .toc ul {
+    columns: 1;
+  }
 }
 
 @media (max-width: 544px) {

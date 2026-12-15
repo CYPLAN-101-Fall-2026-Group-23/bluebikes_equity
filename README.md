@@ -48,7 +48,7 @@ bluebikes_equity/
 ├── assets/                       webpage display styles
 │   └── css/
 │       ├── style.css             Primer theme CSS used by index.html
-│       └── site.css              page layout (section cards)
+│       └── site.css              layout, palette, callouts, captions
 ├── README.md
 ├── requirements.txt              exact package versions
 ├── notebooks/                    DATA PROCESSING
