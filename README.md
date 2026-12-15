@@ -44,7 +44,7 @@ That is 4,751,790 raw trips in and 4,729,057 clean trips out.
 ```
 bluebikes_equity/
 ├── main.ipynb                    the entry point: runs everything, top to bottom
-├── index.md                      the GitHub Pages website
+├── index.html                    the GitHub Pages website
 ├── README.md
 ├── requirements.txt              exact package versions
 ├── notebooks/                    DATA PROCESSING
