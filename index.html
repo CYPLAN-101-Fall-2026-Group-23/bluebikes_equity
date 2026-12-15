@@ -23,32 +23,29 @@
 <!-- End Jekyll SEO tag -->
 
     <link rel="stylesheet" href="assets/css/style.css">
-    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
-
-<!-- Setup Google Analytics -->
-
-
-
-<!-- You can set your favicon here -->
-<!-- link rel="shortcut icon" type="image/x-icon" href="/bluebikes_equity/favicon.ico" -->
-
-<!-- end custom head snippets -->
-
+    <link rel="stylesheet" href="assets/css/site.css">
   </head>
   <body>
-    <div class="container-lg px-3 my-5 markdown-body">
+    <div class="container-lg px-3 my-5 markdown-body page-shell">
       
       <h1><a href="https://cyplan-101-fall-2026-group-23.github.io/bluebikes_equity/">bluebikes_equity</a></h1>
       
 
-      <h1 id="who-gets-a-bluebike">Who Gets a Bluebike?</h1>
+      
+
+<section class="section-card section-card--lead">
+<h1 id="who-gets-a-bluebike">Who Gets a Bluebike?</h1>
 
 <p><strong>Spatial and demographic equity in the Boston-area Bluebikes network, 2024</strong></p>
 
 <p>CP 101 final project · Group 23 · George Huang, Oliver Kirk, Handson Li, Shaan Patel · <a href="https://github.com/CYPLAN-101-Fall-2026-Group-23/bluebikes_equity">Code and data on GitHub</a></p>
 
+<div class="callout callout--secondary">
 <p><strong>Research question:</strong> Do lower-income neighborhoods in the Boston area have less walking access to Bluebikes stations, and who lives in the neighborhoods that use Bluebikes the least?</p>
+</div>
+</section>
 
+<section class="section-card">
 <h2 id="introduction">Introduction</h2>
 
 <p>Bikeshare is a common mode of transportation for some of the United States’ more densely populated cities, and it is used as a cheap, flexible way to get around. However, the convenience only applies to those with stations near their place of residence and work. If stations and rides congregate in wealthier neighborhoods, the system mostly serves those who do not need this cheaper mode of transportation. Lower-income residents and residents of color would get less out of it.</p>
@@ -57,8 +54,12 @@
 
 <p>We define the key terms up front. A <strong>neighborhood</strong> is a census tract. A <strong>lower-income neighborhood</strong> is a tract in the lowest fifth (quintile) of median household income within the study area. In our main study area that means $21,250 to $72,411. <strong>Walking access</strong> is the share of a group’s residents who live within a quarter mile of a station, which is about a 5-minute walk. We sharpened the question to focus on walking access, since “access” was too vague and a station only helps people who can walk to it. Additionally, we consider <strong>use</strong>, which measures the trips per resident, definded by the number of trips in a tract divided by the number of residents per tract. <em>This does not use any information regarding which tract each rider is from, just the tract the trip started in.</em></p>
 
+<div class="callout callout--primary">
 <p>Our short answer: no. The data show that lower-income neighborhoods have the best walking access, not the worst. In the areas Bluebikes serve, a higher percentage of residents in the lowest-income fifth live within a quarter mile of a station, compared to the highest-income fifth. That holds at slightly shorter and longer distances from stations as well. The bigger gaps lie elsewhere. First, 70.7% of residents in Suffolk, Middlesex and Norfolk Counties live in a tract with no station at all. Second, the tracts where most residents are Black or Hispanic have the fewest stations per person and the lowest use, even at roughly the same incomes as busier areas. Third, use rises steeply with the share of households that don’t own a car. We also acknowledge the bias that comes from different using granularities or drawn boundaries—otherwise known as the modifiable areal unit problem (MAUP)—since different boundaries produce different results.</p>
+</div>
+</section>
 
+<section class="section-card">
 <h2 id="data-sources-and-cleaning">Data sources and cleaning</h2>
 
 <p>We use three data sources:</p>
@@ -116,13 +117,16 @@
   <li><strong>Top-coded incomes (DD-Type 9: Summaries of Data).</strong> The ACS reports any median above $250,000 as $250,001. Six tracts in our main study area hit that cap, and 154 block groups do. This only affects the highest income fifth, and only by squashing its top end, so it doesn’t change which group a tract falls into. Therefore, this dark data type does not affect the results from our project.</li>
   <li><strong>Sampling error in census estimates (DD-Type 10: Measurement Error and Uncertainty).</strong> ACS numbers are survey estimates. For block groups, the median margin of error on income is 37% of the estimate, which is why we primarily use tracts to make our estimates.</li>
 </ul>
+</section>
 
+<section class="section-card">
 <h2 id="methods">Methods</h2>
 
 <p><strong>Spatial unit.</strong> Our main unit is the census tract (about 3,600 people each in our study area). It is the smallest unit where ACS income estimates are reasonably reliable. We considered block groups (about 1,200 people each), but their income estimates have a median margin of error of 37%, so we use them only for population in the walking-access measure and as a check (Figure 9). We also considered cities and towns, but there are only 12 in the network, which is far too coarse to see differences inside Boston.</p>
 
 <p><strong>Coordinate system.</strong> Every spatial step uses EPSG:2249, NAD83 / Massachusetts Mainland, in US survey feet. It measures in feet, so distances and areas are real lengths.</p>
 
+<div class="callout callout--primary">
 <p><strong>Spatial joins.</strong></p>
 
 <ol>
@@ -130,6 +134,7 @@
   <li>Tracts to cities and towns: a join of each tract’s center point to place polygons, which gives us the City of Boston study area.</li>
   <li>Stations to block groups: the same kind of join as step 1. 485 stations fall in a block group inside the main study area.</li>
 </ol>
+</div>
 
 <p><strong>Study areas.</strong> We use three, and every result says which one:</p>
 
@@ -155,7 +160,9 @@
 </ol>
 
 <p>We use block groups for population because they are about a third the size of tracts, so the estimate of who is inside the buffer is sharper. We still group by tract income, because block group incomes provide a significant amount of noise. A quarter mile is a common planning rule of thumb for walking to transit, but it is still a choice. So Figure 5 repeats the measure at an eighth of a mile (660 feet) and half a mile (2,640 feet).</p>
+</section>
 
+<section class="section-card">
 <h2 id="where-are-the-stations">Where are the stations?</h2>
 
 <p>Figure 1 shows how far the network reaches.</p>
@@ -165,7 +172,9 @@
 <p><strong>Figure 1.</strong> Bluebikes stations in the station network, 2024, with the three cities that have the most stations shaded and the other 9 cities and towns in gray. Sources: Bluebikes, U.S. Census Bureau. We use a map to where in Boston the stations are located.</p>
 
 <p>The network has 509 stations across 12 cities and towns, but 416 of them (82%) are in Boston (281), Cambridge (91) and Somerville (44). The other 9 cities and towns share 93. Stations get much less dense toward the edges, which is important in answering our research question. A tract on the edge can have one station that most of its residents can’t easily walk to, which leads us to our question about walking access.</p>
+</section>
 
+<section class="section-card">
 <h2 id="do-lower-income-neighborhoods-have-less-walking-access">Do lower-income neighborhoods have less walking access?</h2>
 
 <p><img src="visualizations/fig02_coverage_three_counties.png" alt="Map of trips per 1,000 residents in every tract of three counties, with most outer tracts gray for no station" width="700" /></p>
@@ -186,11 +195,13 @@
 
 <p>This answers to our first question. In every study area, the lowest-income fifth has the best walking access:</p>
 
+<div class="callout callout--secondary">
 <ul>
   <li><strong>Station network:</strong> 85.6% of residents in the lowest-income fifth live within a quarter mile of a station, compared with 68.4% in the highest-income fifth. Overall it is 77.8%.</li>
   <li><strong>City of Boston:</strong> 83.6% in the lowest fifth, compared with 77.2% in the highest. The middle fifths are lowest here, at about 70%.</li>
   <li><strong>Three counties:</strong> 56.6% in the lowest fifth, compared with only 15.5% in the highest.</li>
 </ul>
+</div>
 
 <p>One reason is density. Lower-income tracts in the network are about twice as dense, with 21,700 people per square mile in the lowest fifth and 10,500 in the highest. So each station has more people living within a short walk. This does not discredit the result, but rather shows that stations are placed where people are packed in, and in this region those places happen to be lower-income. However, this does come with the assumption that people are spread evenly inside each block group, which is something we cannot ignore.</p>
 
@@ -199,7 +210,9 @@
 <p><strong>Figure 5.</strong> Share of residents within an eighth, a quarter and a half mile of a station, by income fifth, station network, 2024. Same method and sources as Figure 4. A longer walk is denoted by a darker blue.</p>
 
 <p>The quarter mile is our choice, so we checked whether different distances would change the answer. They do not. The lowest-income fifth leads at every distance: 41.3% compared with 29.5% at an eighth of a mile, 85.6% compared with 68.4% at a quarter mile, and 99.7% compared with 91.2% at half a mile. At half a mile almost everyone in the network is covered, so the gap shrinks to just 8.5 points. This only counts straight-line distance within these boundaries, but if we consider real roads and streets, as well as their obstructions, do the data tell the same story? This would be an area of interest to consider in the future, if a follow-up analysis is to be conducted.</p>
+</section>
 
+<section class="section-card">
 <h2 id="do-lower-income-neighborhoods-ride-less">Do lower-income neighborhoods ride less?</h2>
 
 <p>Access is not the same as use, so we also check where trips start.</p>
@@ -235,7 +248,9 @@
 <p><strong>Figure 9.</strong> Each income fifth’s share of stations and trips, with census tracts and with the smaller block groups, station network, 2024. The dashed line is 20%, an even split. Sources: Bluebikes, ACS 2020–2024 tract and block group estimates.</p>
 
 <p>Our tract results hold at the smaller scale. The lowest-income fifth has 19.1% of stations with tracts and 19.6% with block groups, and 22.3% of trips with tracts and 20.5% with block groups. No group’s share of trips moves by more than 1.8 percentage points. So changing the unit size matters much less than changing the study area (Figure 8). One caveat: block group incomes are noisy, with a median margin of error of 37%.</p>
+</section>
 
+<section class="section-card">
 <h2 id="who-lives-where-use-is-lowest">Who lives where use is lowest?</h2>
 
 <p><img src="visualizations/fig10_who_lives_where_use_is_lowest.png" alt="Three bar charts comparing the least used, middle and most used thirds of tracts on race, income and stations per tract" width="700" /></p>
@@ -251,7 +266,9 @@
   <li>Median incomes are close: $109,100 compared with $120,875.</li>
 </ul>
 
+<div class="callout callout--secondary">
 <p>So the tracts that use Bluebikes least are not mainly poorer. They have more Black and Hispanic residents, fewer stations and more car ownership. These are neighborhood averages, so they don’t mean Black or Hispanic residents ride less as individuals. That would be the ecological fallacy. Follow-up question: would adding stations in these tracts raise use, or are there other barriers, like cost, safety or bike lanes?</p>
+</div>
 
 <p><img src="visualizations/fig11_use_by_race_and_car_free.png" alt="Three bar charts: trips per resident and stations per 10,000 residents are both lowest in the fifth of tracts with the highest share of Black or Hispanic residents, and trips per resident rise from 1.09 to 10.47 with the share of households with no vehicle" width="900" /></p>
 
@@ -260,13 +277,19 @@
 <p>The fifth of tracts where 52% to 94% of residents are Black or Hispanic has the lowest use of any group, at 0.79 trips per resident, and the fewest stations, at 2.72 per 10,000 residents. The middle fifth (15% to 24% Black or Hispanic) has 8.78 trips per resident and 7.04 stations per 10,000. That is 11 times the use and 2.6 times the stations. The pattern isn’t a straight line, though. The fifth with the lowest share of Black or Hispanic residents also rides less (2.73), likely because many of those tracts are on the car-oriented edge of the network. This backs up Figure 10 using all 299 tracts. These are neighborhood patterns. They don’t tell us how often individual Black or Hispanic residents ride, which would be the ecological fallacy. Follow-up question: is low use in these neighborhoods mostly about fewer stations, or also about cost, safety and bike lanes?</p>
 
 <p>Use climbs steadily with car-free households, from 1.09 trips per resident where 1% to 15% of households have no car, to 10.47 where 46% to 81% have none. That is almost 10 times as much. Car ownership tracks use far more closely than income does in Figure 8. It probably also stands in for density, since car-free households cluster near downtown, where stations and jobs are. So this is a correlation, not proof that not owning a car causes people to ride. Follow-up question: would the gap shrink if we controlled for population density?</p>
+</section>
 
+<section class="section-card">
 <h2 id="conclusion">Conclusion</h2>
 
 <p>Do lower-income neighborhoods have less walking access to Bluebikes? No. In every study area, the lowest-income fifth of tracts has the highest share of residents within a quarter mile of a station. In the area Bluebikes serves, that is 85.6% against 68.4% for the highest-income fifth (Figure 4). The result holds at an eighth of a mile and at half a mile (Figure 5), and it holds partly because lower-income tracts are about twice as dense. The real access gap is coverage across the region: 70.7% of residents in the three counties have no station in their tract, and those are mostly wealthier suburbs (Figure 2). Access also doesn’t guarantee use. Inside the City of Boston, the highest-income fifth rides the most even though it doesn’t have the best access (Figure 8).</p>
 
+<div class="callout callout--primary">
 <p>Who lives where use is lowest? Neighborhoods with more Black and Hispanic residents, fewer stations and more car owners, at about the same income as busier areas (Figures 10 and 11). Where most residents are Black or Hispanic, use is 0.79 trips per resident, the lowest of any group. Car ownership tracks use more closely than anything else we measured (Figure 11). So the bigger divides are station density, race and car ownership, not income. All of these findings apply to 2024 and to these three counties. They describe neighborhoods, not individual riders, and they are correlations, not causes.</p>
+</div>
+</section>
 
+<section class="section-card">
 <h2 id="limitations-and-future-work">Limitations and future work</h2>
 
 <ul>
@@ -279,15 +302,21 @@
   <li><strong>Different years.</strong> Census estimates cover 2020–2024, boundaries are from 2023 and trips are from 2024. All use 2020 census tracts, so they line up.</li>
   <li><strong>Future work:</strong> measure walking distance along streets with <code class="language-plaintext highlighter-rouge">osmnx</code>, control for population density when comparing car ownership and use, add bike lane data, and test whether new stations raised use where they opened.</li>
 </ul>
+</section>
 
+<section class="section-card">
 <h2 id="reproducibility">Reproducibility</h2>
 
 <p>Everything runs from one notebook, <code class="language-plaintext highlighter-rouge">main.ipynb</code>, in about 15 seconds with no edits. The <a href="https://github.com/CYPLAN-101-Fall-2026-Group-23/bluebikes_equity#readme">README</a> explains how to install the packages in <code class="language-plaintext highlighter-rouge">requirements.txt</code>, run the project, and rebuild the trip tables from the raw Bluebikes files.</p>
+</section>
 
+<section class="section-card">
 <h2 id="ai-disclosure">AI disclosure</h2>
 
 <p>We used generative AI to help us draft code for the walking-access map and checks (Figures 3 to 5), the interactive maps (Figures 6 and 7), the scale check (Figure 9), the race and car-ownership analysis (Figure 11) and some helper functions in <code class="language-plaintext highlighter-rouge">analysis/</code>. All the code it produced was covered in the course and we used it after creating a draft of the code ourselves first. Every team member has since reviewed the code and can explain each step. It was also used to troubleshoot git and structure GitHub Pages, and we used it to check if the results and conclusions we came up align with the data we provided, using its suggestions to bring us to our final results.</p>
+</section>
 
+<section class="section-card">
 <h2 id="references">References</h2>
 
 <ul>
@@ -298,6 +327,8 @@
   <li>Openshaw, S. (1984). <em>The Modifiable Areal Unit Problem.</em> Concepts and Techniques in Modern Geography 38. Geo Books.</li>
   <li>Robinson, W. S. (1950). Ecological correlations and the behavior of individuals. <em>American Sociological Review,</em> 15(3), 351–357.</li>
 </ul>
+</section>
+
 
 
       

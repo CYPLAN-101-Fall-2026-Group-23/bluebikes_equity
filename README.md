@@ -47,7 +47,8 @@ bluebikes_equity/
 ├── index.html                    the GitHub Pages website
 ├── assets/                       webpage display styles
 │   └── css/
-│       └── style.css             Primer theme CSS used by index.html
+│       ├── style.css             Primer theme CSS used by index.html
+│       └── site.css              page layout (section cards)
 ├── README.md
 ├── requirements.txt              exact package versions
 ├── notebooks/                    DATA PROCESSING
