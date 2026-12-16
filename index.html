@@ -69,7 +69,7 @@
 We begin by defining the important terms.<p>A <strong>neighborhood</strong> is a census tract. A <strong>lower-income neighborhood</strong> is a tract in the lowest fifth of median household income, which is $21,250 to $72,365 in our main study area. <strong>Walking access</strong> is the share of residents who live within a quarter mile of a station. <strong>Use</strong> is trips started in a tract per resident.</p>
 
 <div class="callout callout--primary">
-<p><strong>Short answer: no.</strong> 85.6% of residents in the lowest-income fifth live within a quarter mile of a station, compared with 68.4% in the highest-income fifth. The bigger gaps come from regional coverage and low station density in majority Black and Hispanic neighborhoods.</p>
+<p><strong>Short answer: No.</strong> 85.6% of residents in the lowest-income fifth live within a quarter mile of a station, compared with 68.4% in the highest-income fifth. The bigger gaps come from regional coverage and low station density in majority Black and Hispanic neighborhoods.</p>
 </div>
 </section>
 
@@ -91,9 +91,11 @@ We begin by defining the important terms.<p>A <strong>neighborhood</strong> is a
 
 <p><strong>Spatial unit.</strong> Census tracts (about 3,600 people) are the smallest unit with reliable income. Block groups are too noisy, and the network's 12 cities are too coarse.</p>
 
+<p><strong>Spatial join.</strong> This project uses a left spatial join (within) to match each Bluebikes station point to the census tract (and block group) polygon that contains it, so station trip counts can be linked to neighborhood income and demographic data. It uses the same kind of join to assign each tract to a city or town.</p>
+
 <p><strong>Study areas.</strong> Our main area is the station network: 299 residential tracts that have or border a station (1,088,514 people, see <a href="https://github.com/CYPLAN-101-Fall-2026-Group-23/bluebikes_equity/blob/main/main.ipynb">main.ipynb</a>). We compare it with Boston and the three counties.</p>
 
-<p><strong>Walking access.</strong> We buffered every station by 1,320 feet in EPSG:2249, which measures in feet. Each block group's population was multiplied by the share of its area inside the buffers, so a block group of 1,000 that is 40% covered counts 400 people. We summed these by tract income fifth. Street-network distance would be more accurate, but straight-line buffers are simpler. We also checked an eighth and a half mile.</p>
+<p><strong>Walking access.</strong> We buffered every station by 1,320 feet in EPSG:2249, which measures in feet. This is the Massachusetts Mainland system, so it is a fitting choice for our project. Each block group's population was multiplied by the share of its area inside the buffers, so a block group of 1,000 that is 40% covered counts 400 people. We summed these by tract income fifth. Street-network distance would be more accurate, but straight-line buffers are simpler. We also checked an eighth and a half mile.</p>
 
 <p><strong>Groups.</strong> Groups are <code class="language-plaintext highlighter-rouge">mapclassify</code> quantiles, so each fifth has equal tracts. Equal intervals would put most tracts in the bottom class, since income and use are skewed. Group rates divide total trips by total residents, because a few downtown tracts would swamp an average.</p>
 </section>
