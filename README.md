@@ -58,8 +58,8 @@ bluebikes_equity/
 ├── analysis/                     ANALYSIS
 │   ├── config.py                 folders, CRS, study areas, colors: every setting, defined once
 │   ├── load.py                   read the processed tables, filtered to a study area
-│   ├── charts.py                 the static figures (Figures 1-5, 8-11 and A1-A3)
-│   ├── maps.py                   the interactive maps (Figures 6 and 7)
+│   ├── charts.py                 the static figures (Figures 1-3, 6 and 7)
+│   ├── maps.py                   the interactive maps (Figures 4 and 5)
 │   ├── classify.py               quantile classes (mapclassify), used by every income and use group
 │   ├── equity.py                 no-station share, income fifths, who lives where use is lowest
 │   └── scale.py                  the tracts vs. block groups comparison (MAUP)
@@ -170,17 +170,15 @@ Each figure is made by one function and saved as `visualizations/figNN_name`. Th
 
 | # | Figure | Function |
 |---|---|---|
-| 1 | Stations by city or town | `charts.fig01_stations_by_municipality` |
-| 2 | Trips per 1,000 residents in the three counties (gray = no station) | `charts.fig02_coverage_three_counties` |
-| 3 | Income, quarter-mile walking areas and stations | `charts.fig03_walking_access_map` |
-| 4 | Residents within a quarter mile of a station, by income fifth, three study areas | `charts.fig04_walking_access_by_income` |
-| 5 | Walking-distance check: an eighth, a quarter and a half mile | `charts.fig05_walking_distance_check` |
-| 6 | Interactive (lonboard, month slider): trips per 1,000 residents by tract and month | `maps.fig06_trips_by_month_map` |
-| 7 | Interactive (lonboard, income-group slider): trips per station and tract income | `maps.fig07_station_income_map` |
-| 8 | Trips per resident by income fifth, three study areas | `charts.fig08_income_fifths_by_area` |
-| 9 | Scale check: tracts vs. block groups (MAUP) | `charts.fig09_scale_check` |
-| 10 | Who lives where use is lowest | `charts.fig10_who_lives_where_use_is_lowest` |
-| 11 | Trips and stations by share of Black or Hispanic residents and by car ownership | `charts.fig11_use_by_race_and_car_free` |
+| 1 | Trips per 1,000 residents in the three counties (gray = no station) | `charts.fig01_coverage_three_counties` |
+| 2 | Income, quarter-mile walking areas and stations | `charts.fig02_walking_access_map` |
+| 3 | Residents within a quarter mile of a station, by income fifth, three study areas | `charts.fig03_walking_access_by_income` |
+| 4 | Interactive (lonboard, month slider): trips per 1,000 residents by tract and month | `maps.fig04_trips_by_month_map` |
+| 5 | Interactive (lonboard, income-group slider): trips per station and tract income | `maps.fig05_station_income_map` |
+| 6 | Trips per resident by income fifth, three study areas | `charts.fig06_income_fifths_by_area` |
+| 7 | Trips and stations by share of Black or Hispanic residents and by car ownership | `charts.fig07_use_by_race_and_car_free` |
+
+Four checks are printed as tables in `main.ipynb` instead of drawn as figures, so the report stays short: stations by city or town, walking access at an eighth and a half mile, tracts vs. block groups (MAUP), and who lives in the least-used third of tracts.
 
 **Classification.** Every income and use group comes from one function, `analysis/classify.py`, which uses mapclassify's `Quantiles` scheme (as in Assignment 4). Income maps use quintiles (five groups with the same number of tracts). The trips-per-resident maps use quantiles, with zero (or no station) as its own gray class. Station circles use five fixed classes with round-number breaks (under 1,000; 1,000 to 5,000; 5,000 to 10,000; 10,000 to 20,000; over 20,000 trips).
 
@@ -202,6 +200,6 @@ Each figure is made by one function and saved as `visualizations/figNN_name`. Th
 * **Trips measure use, not access.** Trips started in a tract count everyone who rides from there, not only the people who live there. Downtown tracts such as those around South Station and Government Center look busy because people who work there ride from them.
 * **Student tracts.** Tracts near Northeastern, Wentworth and the Longwood colleges show low household incomes but heavy bikeshare use, because students have low household incomes. Income alone is a rough measure of need there.
 * **Neighborhoods, not riders.** The trip data says nothing about who the rider is. Linking a trip to its tract's income or race describes the neighborhood, not the person, and concluding something about individuals from it is the ecological fallacy.
-* **The boundary changes the answer (MAUP).** Whether richer neighborhoods ride more depends on the study area (Figure 8). Changing the size of the units, from tracts to block groups, changes the result much less (Figure 9).
+* **The boundary changes the answer (MAUP).** Whether richer neighborhoods ride more depends on the study area (Figure 6). Changing the size of the units, from tracts to block groups, changes the result much less (the scale check in `main.ipynb`).
 * **Daylight saving time.** The timestamps have no time zone. Trips that cross the November 3 clock change can seem to end before they start (37 trips, removed by rule 2), and trips that cross the March 10 change look one hour longer than they were.
 * **Different years of data.** The census estimates cover 2020–2024, the boundaries are from 2023, and the trips are from 2024. All three use the 2020 census tracts, so the tracts line up.

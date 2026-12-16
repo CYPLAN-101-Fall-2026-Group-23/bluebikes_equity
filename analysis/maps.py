@@ -1,6 +1,6 @@
-"""The interactive maps (Figures 6 and 7 on the website), made with lonboard (Labs 9 and 11).
+"""The interactive maps (Figures 4 and 5 on the website), made with lonboard (Labs 9 and 11).
 
-Figure 6 has a month slider and Figure 7 has an income-group slider. Both sliders drive
+Figure 4 has a month slider and Figure 5 has an income-group slider. Both sliders drive
 lonboard's DataFilterExtension (Lab 11), and both maps show details when you hover. Each is
 saved as a standalone HTML page in visualizations/, which the website shows in an iframe.
 """
@@ -91,11 +91,11 @@ def save_map_page(items, links, filename, title):
 
 
 # ---------------------------------------------------------------------------
-# Figure 6: trips per 1,000 residents, by tract and month (month slider)
+# Figure 4: trips per 1,000 residents, by tract and month (month slider)
 # ---------------------------------------------------------------------------
 
-def fig06_trips_by_month_map():
-    """Figure 6: trips started per 1,000 residents in each network tract, with a month slider.
+def fig04_trips_by_month_map():
+    """Figure 4: trips started per 1,000 residents in each network tract, with a month slider.
 
     Classification: quantiles, with zero as its own class. Many tract-months have no trips at
     all, while a few downtown tracts pass several thousand trips per 1,000 residents, so an
@@ -160,19 +160,19 @@ def fig06_trips_by_month_map():
         + "<br><small>" + DATA_SOURCES + "</small>"
     )
     print(len(tracts), "tracts x 12 months =", len(tract_months), "rows; classes:", class_names)
-    return save_map_page([title, slider, month_map], [link], "fig06_trips_by_month_map.html",
+    return save_map_page([title, slider, month_map], [link], "fig04_trips_by_month_map.html",
                          "Bluebikes trips per 1,000 residents by month")
 
 
 # ---------------------------------------------------------------------------
-# Figure 7: trips per station on top of neighborhood income
+# Figure 5: trips per station on top of neighborhood income
 # ---------------------------------------------------------------------------
 
-def fig07_station_income_map():
-    """Figure 7: every station, sized by 2024 trips, on tracts colored by income fifth, with an income slider.
+def fig05_station_income_map():
+    """Figure 5: every station, sized by 2024 trips, on tracts colored by income fifth, with an income slider.
 
     Tract classification: quantiles (five groups with the same number of tracts), the same
-    classes as Figure 3. Station circles: the five fixed trip classes in analysis/config.py.
+    classes as Figure 2. Station circles: the five fixed trip classes in analysis/config.py.
     Hover over a tract or a station for its details.
 
     The slider has two handles and picks a range of income groups, for example 1 to 2 for the
@@ -256,6 +256,6 @@ def fig07_station_income_map():
     )
     print(len(tracts), "tracts,", len(stations), "stations; stations by income group:",
           stations["income_group"].value_counts().sort_index().to_dict())
-    return save_map_page([title, slider, station_map], links, "fig07_station_income_map.html",
+    return save_map_page([title, slider, station_map], links, "fig05_station_income_map.html",
                          "Where Bluebikes trips started, and neighborhood income")
 

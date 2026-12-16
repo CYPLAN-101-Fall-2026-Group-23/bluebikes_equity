@@ -1,7 +1,7 @@
 """The static figures (PNG), in the order they appear on the website.
 
 Each function draws one figure, saves it to visualizations/ as figNN_name.png and
-returns it. The numbers match the figure numbers on the website: 1 to 11. Figures 6 and 7 are the interactive maps, in analysis/maps.py.
+returns it. The numbers match the figure numbers on the website: 1 to 7. Figures 4 and 5 are the interactive maps, in analysis/maps.py.
 
 Every figure follows the same rules (from the course's final project guide):
 a title, labeled axes with units or a legend, no rotated axis labels, no pie charts,
@@ -17,13 +17,12 @@ from matplotlib.patches import Patch
 from analysis import load
 from analysis.classify import quantile_groups
 from analysis.config import (
-    VIS, AREAS, AREA_NAMES, AREA_COLORS, DATA_SOURCES, NO_DATA_GRAY, INCOME_COLORS, RATE_COLORS, BAR_COLOR, BLUES,
-    STATION_COLOR, PAIR_COLORS, TOP_TOWN_COLORS, OTHER_TOWN_COLOR, WALK_DISTANCE_FT, STUDY_YEAR,
+    VIS, AREAS, AREA_NAMES, AREA_COLORS, DATA_SOURCES, NO_DATA_GRAY, INCOME_COLORS, RATE_COLORS, BAR_COLOR,
+    STATION_COLOR, WALK_DISTANCE_FT, STUDY_YEAR,
 )
 from analysis.equity import (
-    trips_by_income_fifth, profile_by_use_third, no_station_share, walking_access_by_income_fifth, use_by_fifth,
+    trips_by_income_fifth, no_station_share, walking_access_by_income_fifth, use_by_fifth,
 )
-from analysis.scale import compare_by_income
 
 WEEKDAYS = 262        # weekdays in 2024
 WEEKEND_DAYS = 104    # Saturdays and Sundays in 2024
@@ -71,26 +70,6 @@ def map_axes(ax, title):
     ax.set_axis_off()
 
 
-def butterfly(ax, left, right, left_name, right_name, xlabel):
-    """Draw two hourly series back to back, as in Lab 12b: left goes left of zero, right goes right of it."""
-    hours = np.arange(24)
-    ax.barh(hours, -left.values, height=1, align="edge", color=PAIR_COLORS[1], edgecolor="white", linewidth=0.8)
-    ax.barh(hours, right.values, height=1, align="edge", color=PAIR_COLORS[0], edgecolor="white", linewidth=0.8)
-
-    limit = max(left.max(), right.max()) * 1.1
-    ax.set_xlim(-limit, limit)
-    ax.xaxis.set_major_formatter(lambda x, _: f"{abs(x):,.0f}")    # no minus signs on the left side
-    ax.text(-limit * 0.5, 24.3, left_name, ha="center", fontweight="bold", color=PAIR_COLORS[1])
-    ax.text(limit * 0.5, 24.3, right_name, ha="center", fontweight="bold", color=PAIR_COLORS[0])
-
-    ax.set_yticks(range(0, 24, 2))
-    ax.set_yticklabels(HOUR_LABELS[::2])
-    ax.set_ylim(0, 25)
-    ax.set_ylabel("Hour the trip started (24-hour clock)")
-    ax.set_xlabel(xlabel)
-    ax.spines["left"].set_visible(False)
-
-
 def fifth_labels(table, number_format):
     """Tick labels for five groups: the group number, then its range of values on a second line."""
     labels = []
@@ -100,44 +79,11 @@ def fifth_labels(table, number_format):
 
 
 # ---------------------------------------------------------------------------
-# Context: where the stations are
-# ---------------------------------------------------------------------------
-
-def fig01_stations_by_municipality():
-    """Figure 1: every station in the station network, with the three towns that have the most stations in color."""
-    tracts = load.area_tracts("network", residential_only=False)
-    stations = load.station_points(load.stations_in(tracts))
-    towns = tracts.dissolve(by="municipality").reset_index()    # one shape per city or town (dissolve, Lab 07)
-
-    # stations in each city or town, to put in the legend
-    station_towns = stations.merge(tracts[["GEOID", "municipality"]], on="GEOID")
-    counts = station_towns.groupby("municipality").size()
-    other_count = counts.drop(list(TOP_TOWN_COLORS)).sum()
-    other_towns = len(counts) - len(TOP_TOWN_COLORS)
-
-    fig, ax = plt.subplots(figsize=(10, 8))
-    tract_colors = [TOP_TOWN_COLORS.get(town, OTHER_TOWN_COLOR) for town in tracts["municipality"]]
-    tracts.plot(ax=ax, color=tract_colors, edgecolor="#ffffff", linewidth=0.3)
-    towns.boundary.plot(ax=ax, color="#777777", linewidth=0.6)
-    stations.plot(ax=ax, color=STATION_COLOR, markersize=6)
-
-    names = [town + " (" + str(counts[town]) + " stations)" for town in TOP_TOWN_COLORS]
-    names.append(str(other_towns) + " other cities and towns (" + str(other_count) + " stations)")
-    class_legend(ax, "City or town", names, list(TOP_TOWN_COLORS.values()) + [OTHER_TOWN_COLOR], loc="upper left")
-    ax.get_legend().set_bbox_to_anchor((1.0, 1.0))    # put the legend just outside the map, on the right
-    map_axes(ax, "Bluebikes stations by city or town, station network, " + str(STUDY_YEAR)
-             + " (" + str(len(stations)) + " stations)")
-    print(len(stations), "stations in", len(tracts), "network tracts,", len(counts), "cities and towns")
-    print(counts.sort_values(ascending=False).to_string())
-    return save(fig, "fig01_stations_by_municipality.png")
-
-
-# ---------------------------------------------------------------------------
 # Question 1: walking access by neighborhood income
 # ---------------------------------------------------------------------------
 
-def fig02_coverage_three_counties():
-    """Figure 2: trips per 1,000 residents in every tract of the three counties; gray = no station."""
+def fig01_coverage_three_counties():
+    """Figure 1: trips per 1,000 residents in every tract of the three counties; gray = no station."""
     tracts = load.area_tracts("counties")
     network_outline = load.area_tracts("network").dissolve()    # the network as one shape (dissolve, Lab 07)
     stations = load.station_points(load.stations())
@@ -158,11 +104,11 @@ def fig02_coverage_three_counties():
                  names, all_colors)
     map_axes(ax, "Trips per 1,000 residents, Suffolk, Middlesex and Norfolk Counties, " + str(STUDY_YEAR))
     print(f"{no_station_share(tracts)}% of residents in the three counties live in a tract with no station")
-    return save(fig, "fig02_coverage_three_counties.png")
+    return save(fig, "fig01_coverage_three_counties.png")
 
 
-def fig03_walking_access_map():
-    """Figure 3: tract income (quintiles), the edge of the area within a quarter mile of a station, and every station."""
+def fig02_walking_access_map():
+    """Figure 2: tract income (quintiles), the edge of the area within a quarter mile of a station, and every station."""
     tracts = load.area_tracts("network")
     stations = load.station_points(load.stations())
     walk_area = gpd.GeoSeries([stations.buffer(WALK_DISTANCE_FT).union_all()], crs=stations.crs)
@@ -182,12 +128,12 @@ def fig03_walking_access_map():
               frameon=False, fontsize=8, title_fontsize=9, alignment="left")
     map_axes(ax, "Quarter-mile walking areas around Bluebikes stations, on neighborhood income, station network, "
              + str(STUDY_YEAR))
-    return save(fig, "fig03_walking_access_map.png",
+    return save(fig, "fig02_walking_access_map.png",
                 source=DATA_SOURCES + " Quarter-mile (1,320-foot) straight-line buffers around every station.")
 
 
-def fig04_walking_access_by_income():
-    """Figure 4: percent of residents within a quarter mile of a station, by income fifth, three study areas."""
+def fig03_walking_access_by_income():
+    """Figure 3: percent of residents within a quarter mile of a station, by income fifth, three study areas."""
     block_groups = load.block_group_shapes()
     stations = load.station_points(load.stations())
     tables = {area: walking_access_by_income_fifth(load.area_tracts(area), block_groups, stations) for area in AREAS}
@@ -210,46 +156,17 @@ def fig04_walking_access_by_income():
     for area in AREAS:
         total = tables[area]["people_within"].sum() / tables[area]["people"].sum() * 100
         print(AREA_NAMES[area] + ":", list(tables[area]["pct_within"]), f"(all residents: {total:.1f}%)")
-    return save(fig, "fig04_walking_access_by_income.png",
+    return save(fig, "fig03_walking_access_by_income.png",
                 source=DATA_SOURCES + " Block group population: ACS table B01003. Quarter-mile (1,320-foot) "
                 "buffers around stations; residents estimated by area within each block group.")
 
 
-def fig05_walking_distance_check():
-    """Figure 5: percent of residents within an eighth, a quarter and a half mile of a station, by income fifth."""
-    block_groups = load.block_group_shapes()
-    stations = load.station_points(load.stations())
-    tracts = load.area_tracts("network")
-    distances = {"1/8 mile": 660, "1/4 mile": 1320, "1/2 mile": 2640}
-    colors = [BLUES[1], BLUES[2], BLUES[4]]    # light to dark: shortest to longest walk
-    groups = np.arange(5)
-    width = 0.27
-
-    fig, ax = plt.subplots(figsize=(9, 5))
-    for i, (label, feet) in enumerate(distances.items()):
-        table = walking_access_by_income_fifth(tracts, block_groups, stations, distance_ft=feet)
-        ax.bar(groups + (i - 1) * width, table["pct_within"], width, color=colors[i], label=label)
-        print(label + ":", list(table["pct_within"]))
-    ax.set_xticks(groups)
-    ax.set_xticklabels(["1\nlowest", "2", "3", "4", "5\nhighest"])
-    ax.set_xlabel("Median household income group (quintiles of tracts)")
-    ax.set_ylabel("Residents within that distance of a station (%)")
-    ax.set_ylim(0, 100)
-    ax.yaxis.set_major_formatter(lambda y, _: f"{y:.0f}%")
-    ax.legend(frameon=False, title="Walking distance", loc="upper left", bbox_to_anchor=(1.01, 1))
-    ax.set_title("Residents near a Bluebikes station at three walking distances, by neighborhood income, "
-                 "station network, " + str(STUDY_YEAR), loc="left")
-    return save(fig, "fig05_walking_distance_check.png",
-                source=DATA_SOURCES + " Block group population: ACS table B01003. Straight-line buffers around "
-                "stations; residents estimated by area within each block group.")
-
-
 # ---------------------------------------------------------------------------
-# Use and income (the interactive maps, Figures 6 and 7, are in analysis/maps.py)
+# Use and income (the interactive maps, Figures 4 and 5, are in analysis/maps.py)
 # ---------------------------------------------------------------------------
 
-def fig08_income_fifths_by_area():
-    """Figure 8: trips per resident in each income fifth, for each of the three study areas."""
+def fig06_income_fifths_by_area():
+    """Figure 6: trips per resident in each income fifth, for each of the three study areas."""
     tables = {area: trips_by_income_fifth(load.area_tracts(area)) for area in AREAS}
     groups = np.arange(5)
     width = 0.27
@@ -266,73 +183,15 @@ def fig08_income_fifths_by_area():
     ax.set_title("Bluebikes trips per resident by neighborhood income, three study areas, " + str(STUDY_YEAR), loc="left")
     for area in AREAS:
         print(AREA_NAMES[area] + ":", list(tables[area]["trips_per_resident"]))
-    return save(fig, "fig08_income_fifths_by_area.png")
-
-
-def fig09_scale_check():
-    """Figure 9: share of stations and trips in each income fifth, with tracts vs. block groups (MAUP)."""
-    tracts = load.area_tracts("network")
-    block_groups = load.network_block_groups()
-    stations = load.stations()
-
-    tract_table = compare_by_income(tracts, stations, "GEOID")
-    bg_table = compare_by_income(block_groups, stations, "bg_GEOID")
-    groups = np.arange(5)
-    width = 0.38
-
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), sharey=True)
-    for ax, column, label in zip(axes, ["stations", "trips"], ["Share of stations", "Share of trips"]):
-        ax.bar(groups - width / 2, tract_table[column + " (%)"], width, label="Census tracts", color=PAIR_COLORS[0])
-        ax.bar(groups + width / 2, bg_table[column + " (%)"], width, label="Block groups", color=PAIR_COLORS[1])
-        ax.axhline(20, color="#777777", linestyle="--", linewidth=1)    # 20%: an even split
-        ax.set_xticks(groups)
-        ax.set_xticklabels(["1\nlowest", "2", "3", "4", "5\nhighest"])
-        ax.set_xlabel("Median household income group (quintiles)")
-        ax.set_title(label, loc="left")
-    axes[0].set_ylabel("Percent of the total (%)")
-    axes[0].legend(frameon=False)
-    fig.suptitle("Bluebikes stations and trips by neighborhood income, tracts vs. block groups, station network, "
-                 + str(STUDY_YEAR), x=0.01, ha="left")
-    fig.tight_layout()
-    print("tracts:\n" + tract_table.to_string() + "\nblock groups:\n" + bg_table.to_string())
-    return save(fig, "fig09_scale_check.png",
-                source=DATA_SOURCES + " Block groups: ACS tables B19013 and B01003. Dashed line: 20%, an even split.")
+    return save(fig, "fig06_income_fifths_by_area.png")
 
 
 # ---------------------------------------------------------------------------
 # Question 2: who lives where use is lowest
 # ---------------------------------------------------------------------------
 
-def fig10_who_lives_where_use_is_lowest():
-    """Figure 10: tracts with a station, in thirds by trips per resident: who lives there, and how many stations."""
-    table = profile_by_use_third(load.area_tracts("network"))
-    thirds = ["Least used", "Middle", "Most used"]
-    colors = [BLUES[1], BLUES[2], BLUES[4]]    # light to dark blue, least to most used, as on the slides
-
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4.5))
-    panels = [
-        ("pct_black_or_hispanic", "Residents who are Black or Hispanic (%)", "{:.1f}%"),
-        ("median_income", "Median household income (US dollars)", "${:,.0f}"),
-        ("stations_per_tract", "Average stations per tract", "{:.2f}"),
-    ]
-    for ax, (column, label, number_format) in zip(axes, panels):
-        values = table[column]
-        ax.bar(thirds, values, color=colors)
-        for x, value in enumerate(values):    # write each bar's value just above it
-            ax.text(x, value, number_format.format(value), ha="center", va="bottom", fontsize=9)
-        ax.set_ylim(0, values.max() * 1.15)     # leave room above the tallest bar for its label
-        ax.set_ylabel(label)
-        ax.set_xlabel("Tracts by trips per resident (thirds)")
-    axes[1].yaxis.set_major_formatter(lambda y, _: f"${y / 1000:,.0f}k")
-    fig.suptitle("Who lives where Bluebikes is used least: the " + str(table["tracts"].sum())
-                 + " tracts with a station, station network, " + str(STUDY_YEAR), x=0.01, ha="left")
-    fig.tight_layout()
-    print(table.to_string())
-    return save(fig, "fig10_who_lives_where_use_is_lowest.png")
-
-
-def fig11_use_by_race_and_car_free():
-    """Figure 11: trips and stations by fifths of the share Black or Hispanic, and trips by fifths of car-free households."""
+def fig07_use_by_race_and_car_free():
+    """Figure 7: trips and stations by fifths of the share Black or Hispanic, and trips by fifths of car-free households."""
     tracts = load.area_tracts("network")
     tracts["pct_black_or_hispanic"] = (tracts["black_nh"] + tracts["hispanic"]) / tracts["race_total"] * 100
     by_race = use_by_fifth(tracts, "pct_black_or_hispanic")
@@ -368,5 +227,5 @@ def fig11_use_by_race_and_car_free():
     print(by_race.to_string())
     print("\nBy share of households with no vehicle:")
     print(by_car.to_string())
-    return save(fig, "fig11_use_by_race_and_car_free.png",
+    return save(fig, "fig07_use_by_race_and_car_free.png",
                 source=DATA_SOURCES + " Race and ethnicity: ACS table B03002. Vehicles available: ACS table B08201.")

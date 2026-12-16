@@ -66,16 +66,6 @@ INCOME_RGB = [[183, 213, 249], [133, 185, 243], [51, 139, 237], [26, 100, 189], 
 RATE_RGB = INCOME_RGB
 TRIP_RGB = [[253, 213, 184], [249, 162, 113], [244, 114, 48], [180, 71, 15], [122, 46, 7]]
 
-# Two groups compared side by side (members vs. casual riders, weekdays vs. weekends,
-# tracts vs. block groups): always these two colors, first group first.
-PAIR_COLORS = ["#1a64bd", "#f47230"]
-
-# Cities and towns in Figure 1: the three towns with the most stations get their own color,
-# and the rest are gray. Three colors plus gray stay distinct for color-blind readers
-# (checked by simulating red-, green- and blue-weak vision); 12 colors did not.
-TOP_TOWN_COLORS = {"Boston": "#7fb3e0", "Cambridge": "#f6d27a", "Somerville": "#a8d5ba"}
-OTHER_TOWN_COLOR = "#ececec"
-
 # The three study areas, when they appear in one chart
 AREA_COLORS = {"network": "#0d3d7d", "boston": "#338bed", "counties": "#f47230"}
 
