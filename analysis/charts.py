@@ -1,8 +1,7 @@
 """The static figures (PNG), in the order they appear on the website.
 
 Each function draws one figure, saves it to visualizations/ as figNN_name.png and
-returns it. The numbers match the figure numbers on the website: 1 to 11 in the main text and A1 to A3
-in the appendix. Figures 6 and 7 are the interactive maps, in analysis/maps.py.
+returns it. The numbers match the figure numbers on the website: 1 to 11. Figures 6 and 7 are the interactive maps, in analysis/maps.py.
 
 Every figure follows the same rules (from the course's final project guide):
 a title, labeled axes with units or a legend, no rotated axis labels, no pie charts,
