@@ -142,8 +142,10 @@ def fig03_walking_access_by_income():
 
     fig, ax = plt.subplots(figsize=(9, 5))
     for i, area in enumerate(AREAS):
-        ax.bar(groups + (i - 1) * width, tables[area]["pct_within"], width,
-               color=AREA_COLORS[area], label=AREA_NAMES[area])
+        values = tables[area]["pct_within"]
+        ax.bar(groups + (i - 1) * width, values, width, color=AREA_COLORS[area], label=AREA_NAMES[area])
+        for x, value in enumerate(values):    # write each bar's value just above it
+            ax.text(x + (i - 1) * width, value, f"{value:.1f}", ha="center", va="bottom", fontsize=7)
     ax.set_xticks(groups)
     ax.set_xticklabels(["1\nlowest", "2", "3", "4", "5\nhighest"])
     ax.set_xlabel("Median household income group (quintiles of tracts, within each study area)")
@@ -173,8 +175,12 @@ def fig06_income_fifths_by_area():
 
     fig, ax = plt.subplots(figsize=(9.5, 5))
     for i, area in enumerate(AREAS):
-        ax.bar(groups + (i - 1) * width, tables[area]["trips_per_resident"], width,
-               color=AREA_COLORS[area], label=AREA_NAMES[area])
+        values = tables[area]["trips_per_resident"]
+        ax.bar(groups + (i - 1) * width, values, width, color=AREA_COLORS[area], label=AREA_NAMES[area])
+        for x, value in enumerate(values):    # write each bar's value just above it
+            ax.text(x + (i - 1) * width, value, f"{value:.2f}", ha="center", va="bottom", fontsize=7)
+    top = max(tables[area]["trips_per_resident"].max() for area in AREAS)
+    ax.set_ylim(0, top * 1.1)    # leave room above the tallest bar for its label
     ax.set_xticks(groups)
     ax.set_xticklabels(["1\nlowest", "2", "3", "4", "5\nhighest"])
     ax.set_xlabel("Median household income group (quintiles of tracts, within each study area)")
